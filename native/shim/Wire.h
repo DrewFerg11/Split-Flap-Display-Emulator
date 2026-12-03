@@ -56,6 +56,9 @@ class TwoWire : public Stream {
     uint8_t tx[kBufferSize] = {}, rx[kBufferSize] = {};
     size_t tx_length = 0, rx_length = 0, rx_index = 0;
     std::recursive_mutex lock;
+    int init_core = -1;
+    bool core_reported = false;
+    void checkMovementCore();
 };
 
 extern TwoWire Wire;

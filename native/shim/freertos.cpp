@@ -75,6 +75,10 @@ BaseType_t xPortGetCoreID(void) {
     return core == tskNO_AFFINITY ? 0 : core;
 }
 
+const char *pcTaskGetName(TaskHandle_t task) {
+    return (task ? task : xTaskGetCurrentTaskHandle())->name.c_str();
+}
+
 void taskYIELD(void) { std::this_thread::yield(); }
 
 void flapsim_freertos_enter_loop_task() { current = &loop_task; }
