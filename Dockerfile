@@ -57,7 +57,7 @@ RUN --mount=type=secret,id=ca_bundle \
     && chown 10001:10001 /work
 ARG SOURCE_REVISION=unrecorded
 ARG EMULATOR_VERSION=0+unrecorded
-LABEL org.opencontainers.image.source="https://github.com/DrewFerg11/Split-Flap-Emulator" \
+LABEL org.opencontainers.image.source="https://github.com/DrewFerg11/Split-Flap-Display-Emulator" \
       org.opencontainers.image.revision="$SOURCE_REVISION" \
       org.opencontainers.image.version="$EMULATOR_VERSION" \
       org.opencontainers.image.licenses="GPL-2.0-only"

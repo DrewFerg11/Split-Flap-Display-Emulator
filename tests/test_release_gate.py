@@ -19,7 +19,7 @@ from tools.verify_release_gate import (
     verify,
 )
 
-IMAGE = "ghcr.io/drewferg11/split-flap-emulator@sha256:" + "a" * 64
+IMAGE = "ghcr.io/drewferg11/split-flap-display-emulator@sha256:" + "a" * 64
 CHECKSUM = "b" * 64
 
 

@@ -61,7 +61,7 @@ An unexpected pass, timeout or different failure makes this verifier fail.
 The QEMU golden run records the emulator's own I2C scheduling artifact
 (#14) that the strict smoke scenarios detect. To keep the emulator's own CI meaningful without hiding it,
 QEMU golden runs pass `--known-issues baselines/v1.4.2-golden.yaml`. The policy is
-tracked in [#15](https://github.com/DrewFerg11/Split-Flap-Emulator/issues/15).
+tracked in [#15](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues/15).
 
 - A baseline names one firmware SHA-256. Any other firmware is rejected before
   QEMU starts. Release gating of new firmware never passes a baseline, so
@@ -76,7 +76,7 @@ tracked in [#15](https://github.com/DrewFerg11/Split-Flap-Emulator/issues/15).
   add `requires_serial`, an anchored regex: it then applies only when some line of the run's
   serial log matches, i.e. when the failure's known cause was observed. The golden baseline
   uses it for the 16-module boot-homing timeout that follows a #14 write timeout
-  ([#94](https://github.com/DrewFerg11/Split-Flap-Emulator/issues/94)).
+  ([#94](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues/94)).
 - Expectations are non-strict because the race is intermittent. Entries that
   did not occur are listed as "not observed" in the report.
 - Runtime failures, QEMU exits, model stalls and anomalies are never tolerated.
@@ -267,7 +267,7 @@ updates, and then asserts no errors and no model faults. Run it with `--speed 50
 about 3.5 wall minutes. The nightly workflow runs it (and `settings-race-8`) on the golden source under the
 native baseline; PR checks skip both to stay fast.
 `first-boot-8.yaml` / `first-boot-16.yaml` follow a new user from a blank flash
-([#22](https://github.com/DrewFerg11/Split-Flap-Emulator/issues/22)): access point and
+([#22](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues/22)): access point and
 no-Wi-Fi display, the compiled defaults in `GET /settings`, one save of layout (8 only),
 a calibration offset, name and MQTT broker through the access-point web UI, the reboot
 with every saved value read back and the new layout in effect, then
@@ -308,7 +308,7 @@ independent `negative-versions` job asserting strict/wrong-version rejection.
 The negative checks run even when a smoke job fails. Each
 scenario has a 300-second bound; logs, manifests, reports, JUnit and replays are
 uploaded on failure as well as success, excluding firmware/private flash.
-The [pre-rebase CI](https://github.com/DrewFerg11/Split-Flap-Emulator/actions/runs/39460294879)
+The [pre-rebase CI](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/actions/runs/39460294879)
 passed fast checks and all three homing seeds. The strict eight-module smoke
 failed on rebooted Preferences errors in 94.426s; the sixteen-module smoke
 failed on HTTP 200 without motion in 222.304s. These are failed-run durations,
@@ -325,7 +325,7 @@ writes, and rebooted Preferences missing-key errors). v1.4.2 fixes it (SFD#91) a
 image, so the baseline no longer records those failures.
 
 The intermittent I2C read Error 263 and write `error code: 5` in
-[emulator #14](https://github.com/DrewFerg11/Split-Flap-Emulator/issues/14)
+[emulator #14](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues/14)
 are an emulator scheduling artifact, not a firmware or model defect. QEMU runs the
 ESP32's two cores in turn on one thread. ESP-IDF's I2C ISR for `Wire1` (core 1 up to v1.4.1) can be
 parked between posting DONE to the `Wire1` task (core 0) and setting the driver idle;

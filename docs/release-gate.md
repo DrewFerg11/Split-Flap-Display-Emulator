@@ -1,7 +1,7 @@
 # Firmware release gate
 
-Phase 6 is emulator issue [#7](https://github.com/DrewFerg11/Split-Flap-Emulator/issues/7).
-The emulator implementation is [PR #17](https://github.com/DrewFerg11/Split-Flap-Emulator/pull/17).
+Phase 6 is emulator issue [#7](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues/7).
+The emulator implementation is [PR #17](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/pull/17).
 The companion workflow, [Split-Flap-Display #85](https://github.com/DrewFerg11/Split-Flap-Display/pull/85),
 merged into the firmware's `main` as `d52dc78`. Its **Release / Tag** workflow now runs
 the strict simulation on every `v*` tag push, before publication. It pins:
@@ -9,7 +9,7 @@ the strict simulation on every `v*` tag push, before publication. It pins:
 | Input | Pinned value |
 |---|---|
 | Gate helper | this repository at `3ba32a9` (`v0.1.0`), `tools/verify_release_gate.py` |
-| Emulator image | `ghcr.io/drewferg11/split-flap-emulator@sha256:acd9a51fe50c91530df3e1583ce070cb17e712d31d8d415654c43d97879d3935` (v0.1.0) |
+| Emulator image | `ghcr.io/drewferg11/split-flap-display-emulator@sha256:acd9a51fe50c91530df3e1583ce070cb17e712d31d8d415654c43d97879d3935` (v0.1.0) |
 
 The gate is on the trusted release path, but #7's acceptance is not recorded yet: no
 positive/negative hosted runs (dry runs or a gated release) are linked from #7. Golden
@@ -29,7 +29,7 @@ container, private flash and fresh output directory on `ubuntu-24.04`.
 The companion checks out this repository's standard-library helper
 `tools/verify_release_gate.py` at a reviewed full commit SHA with persisted Git
 credentials disabled. Its only registry input is `FLAPSIM_IMAGE`, set in the
-workflow's simulation step, which must match `ghcr.io/drewferg11/split-flap-emulator@sha256:`
+workflow's simulation step, which must match `ghcr.io/drewferg11/split-flap-display-emulator@sha256:`
 followed by 64 lowercase hex digits. Missing values and mutable tags fail closed. The
 digest must come from phase 5's actual verified publication; a syntactically valid
 value alone does not prove publication or verification.

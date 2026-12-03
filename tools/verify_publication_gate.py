@@ -39,7 +39,7 @@ def validate_workflows(root):
     assert set(jobs["publish"]["needs"]) >= {"verify", "validate"}
     condition = jobs["publish"]["if"]
     assert "github.event_name == 'push'" in condition and "refs/tags/v" in condition
-    assert "DrewFerg11/Split-Flap-Emulator" in condition
+    assert "DrewFerg11/Split-Flap-Display-Emulator" in condition
     assert publish["permissions"] == {"contents": "read"}
     for name, job in jobs.items():
         if name != "publish":

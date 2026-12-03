@@ -18,7 +18,7 @@ def main():
         "schema_version": 1,
         "source_revision": args.revision,
         "emulator_version": args.version,
-        "repository": "https://github.com/DrewFerg11/Split-Flap-Emulator",
+        "repository": "https://github.com/DrewFerg11/Split-Flap-Display-Emulator",
         "qemu_repository": "https://github.com/lcgamboa/qemu",
         "qemu_revision": Path("qemu/QEMU_COMMIT").read_text().strip(),
     }

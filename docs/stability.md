@@ -11,7 +11,7 @@ anything marked **stable** below happen only in a new major version.
 - **Hardware configuration.** The hardware YAML files ([hardware model](hardware-model.md)).
 - **Known-issues baseline format** ([scenarios](scenarios.md#known-issue-baselines-golden-runs-only)).
 - **Run outputs.** `run.json`, `state` and `timeline` files and `model-config.json`.
-- **Container image.** A multi-arch image at `ghcr.io/drewferg11/split-flap-emulator` whose
+- **Container image.** A multi-arch image at `ghcr.io/drewferg11/split-flap-display-emulator` whose
   command is `flapsim`.
 
 ## Experimental in 1.0
@@ -30,7 +30,7 @@ Every output schema carries an integer `schema_version` (currently `1` everywher
   increments that schema's `schema_version` and ships only in a major release. Readers in flapsim
   reject a `schema_version` they do not understand rather than guess.
 - Scenario files, hardware YAML and the baseline format are broken the same way: an incompatible
-  change is a major release, and the [release notes](https://github.com/DrewFerg11/Split-Flap-Emulator/releases) say how to
+  change is a major release, and the [release notes](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/releases) say how to
   migrate.
 
 ## Not covered

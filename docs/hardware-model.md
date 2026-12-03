@@ -178,9 +178,9 @@ transition per module; the regression gate requires zero stalls and anomalies.
 A stall at the first coil write after a zero-byte write also counts in
 `lost_write_stalls`, which appears only when nonzero. Bus scans send no data
 bytes, and neither does a coil write whose data an emulated I2C timeout dropped
-([#14](https://github.com/DrewFerg11/Split-Flap-Emulator/issues/14)): the
+([#14](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues/14)): the
 pattern before that stall never arrived
-([#79](https://github.com/DrewFerg11/Split-Flap-Emulator/issues/79)).
+([#79](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues/79)).
 
 The adapter prepares the physical model before `qemu_init`, registers reset and
 virtual-time timer hooks after QEMU's subsystems exist, and keeps the original
@@ -194,7 +194,7 @@ the integration callbacks; direct core API users must serialize their calls.
 
 ## Injected faults
 
-A module mapping can add `faults` ([#19](https://github.com/DrewFerg11/Split-Flap-Emulator/issues/19)).
+A module mapping can add `faults` ([#19](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues/19)).
 Each module takes at most one fault of each kind (sensor, motor, I²C, power). This lets a scenario check how the firmware behaves
 when the hardware misbehaves. Each fault parameter is required when its fault
 is chosen and rejected otherwise.
