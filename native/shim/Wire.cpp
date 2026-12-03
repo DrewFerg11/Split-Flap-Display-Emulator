@@ -6,6 +6,7 @@
 #include "host.h"
 #include "vclock.h"
 
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 
@@ -52,8 +53,10 @@ void TwoWire::checkMovementCore() {
         flapsim_log('E', "Wire.cpp", __LINE__, "checkMovementCore",
                     "I2C core mismatch: bus=%u init=%d movement=%d task=%s", unsigned(bus),
                     init_core, core, task);
-        /* Stop once, with evidence, rather than flooding every motor step or rebooting. */
-        std::exit(1);
+        /* Stop once, with evidence, rather than flooding every motor step or rebooting.
+         * _Exit skips static destructors: other threads may be mid-transfer holding locks. */
+        std::fflush(nullptr);
+        std::_Exit(1);
     }
     if (!core_reported) {
         flapsim_log('I', "Wire.cpp", __LINE__, "checkMovementCore",

@@ -7,9 +7,15 @@ import subprocess
 import sys
 from pathlib import Path
 
+from flapsim.process import stop_group
+
 
 def expected_result(variant, checked, returncode, serial):
-    """Require the intended mismatch, rather than accepting any failed base run."""
+    """Require the intended mismatch, rather than accepting any failed base run.
+
+    The core numbers assume the firmware's layout: bus1Move and Wire on core 1, and bus2Move and
+    Wire1's begin() (WIRE1_CORE after Split-Flap-Display#90) on core 0. Update them with it.
+    """
     if checked and variant == "base":
         return returncode != 0 and (
             "I2C core mismatch: bus=1 init=1 movement=0 task=bus2Move" in serial
@@ -28,6 +34,8 @@ def main(argv=None):
     parser.add_argument("--candidate-build", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--scenario", default="release-smoke-16")
+    # The scenario's own limit is 300 s of guest time; the rest is boot and runner overhead.
+    parser.add_argument("--timeout", type=float, default=660, help="wall seconds per run")
     args = parser.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=False)
     builds = {"base": args.base_build.resolve(), "candidate": args.candidate_build.resolve()}
@@ -60,11 +68,23 @@ def main(argv=None):
         if checked:
             environment["FLAPSIM_CHECK_I2C_CORE"] = "1"
         with (args.out / f"{name}.log").open("w") as log:
+            process = subprocess.Popen(
+                command,
+                env=environment,
+                stdout=log,
+                stderr=subprocess.STDOUT,
+                start_new_session=True,
+            )
             try:
-                code = subprocess.run(
-                    command, env=environment, stdout=log, stderr=subprocess.STDOUT, timeout=660
-                ).returncode
+                code = process.wait(timeout=args.timeout)
             except subprocess.TimeoutExpired:
+                # flapsim run stops the firmware it spawned on SIGTERM; the firmware sits in its
+                # own session, so only fall back to killing flapsim's group if that stalls.
+                process.terminate()
+                try:
+                    process.wait(timeout=30)
+                except subprocess.TimeoutExpired:
+                    stop_group(process)
                 code = 124
         serial_path = directory / "serial.log"
         serial = serial_path.read_text(errors="replace") if serial_path.exists() else ""
