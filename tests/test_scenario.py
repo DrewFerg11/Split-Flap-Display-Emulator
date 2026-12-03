@@ -683,7 +683,7 @@ def test_checked_in_baseline_is_valid_and_bound_to_the_golden_checksum():
         known.check_firmware("0" * 64)
     assert all(e["issue"].count("#") == 1 for e in known.serial + known.failures)
     timeout = known.tolerated_serial("Error writing data to module 34, error code: 5")
-    assert timeout["issue"] == "DrewFerg11/Split-Flap-Emulator#14"
+    assert timeout["issue"] == "DrewFerg11/Split-Flap-Display-Emulator#14"
     for line in [
         "Error writing data to module 34, error code: 4",
         "Error writing data to module 34, error code: 2",
@@ -938,7 +938,7 @@ def test_the_golden_homing_expectation_needs_a_logged_write_timeout():
         )
         assert bool(entry) is expected, (serial, step, timed_out)
         if entry:
-            assert entry["issue"] == "DrewFerg11/Split-Flap-Emulator#94"
+            assert entry["issue"] == "DrewFerg11/Split-Flap-Display-Emulator#94"
 
 
 def test_only_logged_write_timeouts_excuse_stalls():
@@ -947,7 +947,7 @@ def test_only_logged_write_timeouts_excuse_stalls():
     assert known.excused_stalls(READ_TIMEOUT + "\n") == (0, [])
     assert known.excused_stalls(f"{WRITE_TIMEOUT}\nx\n{WRITE_TIMEOUT}\n") == (
         2,
-        ["DrewFerg11/Split-Flap-Emulator#14"],
+        ["DrewFerg11/Split-Flap-Display-Emulator#14"],
     )
     assert known.excused_stalls(WRITE_TIMEOUT.replace("code: 5", "code: 2")) == (0, [])
 
@@ -1003,7 +1003,7 @@ def test_stalls_are_known_only_when_logged_write_timeouts_explain_them(
     assert record == {
         "stalls": stalls,
         "allowance": len(lines),
-        "issues": ["DrewFerg11/Split-Flap-Emulator#14"],
+        "issues": ["DrewFerg11/Split-Flap-Display-Emulator#14"],
         **({"lost_write_stalls": lost} if lost else {}),
     }
     assert result["known_issues"]["applied"]

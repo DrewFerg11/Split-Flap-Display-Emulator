@@ -4,7 +4,7 @@ Native mode compiles the Split-Flap Display **firmware source** for Linux agains
 implementations ("shims") of the Arduino/ESP32 APIs it uses. It runs that firmware as an
 ordinary process driving the same C hardware model as QEMU mode. It complements QEMU mode,
 which runs the exact released `.bin`, and does not replace it. Tracking:
-[issue #24](https://github.com/DrewFerg11/Split-Flap-Emulator/issues/24).
+[issue #24](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues/24).
 
 | | QEMU mode | Native mode |
 |---|---|---|
@@ -18,12 +18,12 @@ coverage QEMU mode cannot reach.
 
 ## Status
 
-- Phase 1 ([#27](https://github.com/DrewFerg11/Split-Flap-Emulator/pull/27)): the build, the
+- Phase 1 ([#27](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/pull/27)): the build, the
   shims for everything the firmware touches without a network, and a bounded verifier.
-- Phase 2 ([#30](https://github.com/DrewFerg11/Split-Flap-Emulator/pull/30)): host sockets, the
+- Phase 2 ([#30](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/pull/30)): host sockets, the
   HTTP transport and `flapsim run --mode native` ([runner](runner.md#native-mode)); the golden
   smoke scenarios run natively in CI (PR checks) with no known-issues baseline.
-- Phase 3 ([#31](https://github.com/DrewFerg11/Split-Flap-Emulator/pull/31)): a supervised
+- Phase 3 ([#31](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/pull/31)): a supervised
   Mosquitto broker with MQTT scenario steps, a controlled wall clock and seeded settings
   ([scenarios](scenarios.md#native-only-setup-and-mqtt-steps)).
 - Phase 4: native mode in the container image ([container](container.md#native-mode-in-the-image))

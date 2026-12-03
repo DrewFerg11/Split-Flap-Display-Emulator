@@ -1,6 +1,6 @@
 # ADR 0002: Native mode built from firmware source against host shims
 
-Status: proposed with phase 1 of [issue #24](https://github.com/DrewFerg11/Split-Flap-Emulator/issues/24).
+Status: proposed with phase 1 of [issue #24](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues/24).
 
 ## Context
 

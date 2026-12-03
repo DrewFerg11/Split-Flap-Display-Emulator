@@ -1,5 +1,5 @@
 # Known-issue baseline for the checksum-pinned v1.4.2 golden image (esp32_n4 factory).
-# Policy and exit criteria: https://github.com/DrewFerg11/Split-Flap-Emulator/issues/15
+# Policy and exit criteria: https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues/15
 #
 # Used only by the emulator's own golden CI runs (--known-issues). Release gating of new firmware
 # never passes a baseline, so everything below fails there. Remove entries as their issues are fixed;
@@ -13,7 +13,7 @@ description: >-
   core 0 with its transfers (SFD#90); the #14 entries stay until runs show the artifact is gone.
 
 serial:
-  - issue: DrewFerg11/Split-Flap-Emulator#14
+  - issue: DrewFerg11/Split-Flap-Display-Emulator#14
     reason: >-
       Emulator scheduling artifact in 16-module dual-bus runs. QEMU runs the two cores in turn, so
       when Wire1's I2C ISR runs on the other core from its task (core 1 and core 0 up to v1.4.1) it
@@ -21,7 +21,7 @@ serial:
       times out (here a hall-sensor read: Error 263). Real parallel cores cannot interleave this
       way. A read loses no coil pattern, so this line excuses no stall.
     regex: '^\[\s*\d+\]\[E\]\[Wire\.cpp:\d+\] requestFrom\(\): i2cRead returned Error 263$'
-  - issue: DrewFerg11/Split-Flap-Emulator#14
+  - issue: DrewFerg11/Split-Flap-Display-Emulator#14
     reason: >-
       The write-side form of the same emulator scheduling artifact: Wire endTransmission code 5
       (timeout). Only the address reached the module, so its coil pattern was lost and one drum
@@ -33,7 +33,7 @@ serial:
     regex: '^Error writing data to module \d+, error code: 5$'
 
 expected_failures:
-  - issue: DrewFerg11/Split-Flap-Emulator#94
+  - issue: DrewFerg11/Split-Flap-Display-Emulator#94
     reason: >-
       Boot homing in a 16-module dual-bus run can stall when the #14 scheduling artifact times out
       a coil write during homing: the firmware latches that module's hasErrored flag, after which

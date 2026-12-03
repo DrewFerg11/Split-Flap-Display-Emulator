@@ -27,7 +27,7 @@ permissions:
 jobs:
   github-release:
     name: Create GitHub Release
-    if: github.repository == 'DrewFerg11/Split-Flap-Emulator'
+    if: github.repository == 'DrewFerg11/Split-Flap-Display-Emulator'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -90,7 +90,7 @@ jobs:
           model: openai/gpt-4o-mini
           max-completion-tokens: 400
           system-prompt: |
-            You summarize commit logs for users of Split-Flap-Emulator, a QEMU and native emulator
+            You summarize commit logs for users of Split-Flap-Display-Emulator, a QEMU and native emulator
             that runs Split-Flap-Display firmware against a model of the physical display so it can
             be tested in CI. Write 2-4 plain-prose sentences describing what changed, in user terms.
             No markdown headings, no bullet list, no preamble like "This release includes" -- just

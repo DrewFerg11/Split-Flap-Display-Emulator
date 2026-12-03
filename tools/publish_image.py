@@ -15,7 +15,7 @@ from pathlib import Path
 from packaging.version import Version
 from setuptools_scm import get_version
 
-REPOSITORY = "drewferg11/split-flap-emulator"
+REPOSITORY = "drewferg11/split-flap-display-emulator"
 IMAGE = "ghcr.io/" + REPOSITORY
 # Every release carries exactly these platforms, each verified on its own native runner.
 ARCHITECTURES = ("amd64", "arm64")

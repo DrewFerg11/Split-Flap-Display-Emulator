@@ -270,7 +270,7 @@ def test_existing_immutable_version_refuses_overwrite(where):
             True,
             registry,
             registry.docker,
-            mirror=("docker.io/drewferg11/split-flap-emulator", registry.mirror),
+            mirror=("docker.io/drewferg11/split-flap-display-emulator", registry.mirror),
         )
     assert not registry.commands
 
@@ -281,7 +281,7 @@ def test_existing_immutable_version_refuses_overwrite(where):
 @pytest.mark.parametrize("mirrored", [False, True])
 def test_verified_images_are_pushed_and_joined_without_rebuild(stable, newer, latest, mirrored):
     registry = ControlledRegistry(newer=newer)
-    hub = "docker.io/drewferg11/split-flap-emulator"
+    hub = "docker.io/drewferg11/split-flap-display-emulator"
     mirror = (hub, registry.mirror) if mirrored else None
     result = promote(
         candidates(), REVISION, "1.2.3", stable, registry, registry.docker, mirror=mirror
@@ -312,7 +312,7 @@ def test_mirror_digest_must_match_the_ghcr_index():
             True,
             registry,
             registry.docker,
-            mirror=("docker.io/drewferg11/split-flap-emulator", registry.mirror),
+            mirror=("docker.io/drewferg11/split-flap-display-emulator", registry.mirror),
         )
 
 
@@ -417,7 +417,7 @@ def test_release_jobs_cannot_bypass_owner_approval(mutate, message):
         "Owner/name",
         "owner/nAme-x",
         "owner.baz-bar",
-        "drewferg11/split-flap-emulator",
+        "drewferg11/split-flap-display-emulator",
         "a/b",
         "a//b",
         "a/b/c",

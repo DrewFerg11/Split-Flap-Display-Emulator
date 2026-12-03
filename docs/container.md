@@ -1,6 +1,6 @@
 # Container use and publication
 
-The image is `ghcr.io/drewferg11/split-flap-emulator`; the command inside it is
+The image is `ghcr.io/drewferg11/split-flap-display-emulator`; the command inside it is
 `flapsim`, so `docker run <image> run ...` is `flapsim run ...`.
 
 Linux amd64 and arm64 (for example a Raspberry Pi or an ARM home-lab host) are
@@ -11,15 +11,15 @@ entrypoint. Firmware stays external; no firmware binary is baked into the image.
 Installed wheels include the hardware and scenario YAML, so commands work from
 `/work` without mounting the source checkout.
 
-**Published:** `v0.1.0` is `ghcr.io/drewferg11/split-flap-emulator:0.1.0` (also `latest`),
-immutable reference `ghcr.io/drewferg11/split-flap-emulator@sha256:acd9a51fe50c91530df3e1583ce070cb17e712d31d8d415654c43d97879d3935`.
+**Published:** `v0.1.0` is `ghcr.io/drewferg11/split-flap-display-emulator:0.1.0` (also `latest`),
+immutable reference `ghcr.io/drewferg11/split-flap-display-emulator@sha256:acd9a51fe50c91530df3e1583ce070cb17e712d31d8d415654c43d97879d3935`.
 It predates multi-platform publishing, so it is linux/amd64 only; arm64 starts with the next release.
-Its [Release / Tag run](https://github.com/DrewFerg11/Split-Flap-Emulator/actions/runs/39711368887) verified that exact image (installed resources, both golden
+Its [Release / Tag run](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/actions/runs/39711368887) verified that exact image (installed resources, both golden
 layouts, timeout, stop, wrong-version rejection and native mode) before publishing it, and the
 image pulls anonymously. Split-Flap-Display pins it two ways:
 
 - Its required PR check (`ci-emulator-native.yml`) and nightly QEMU run (`ci-emulator-qemu.yml`) use the readable
-  `ghcr.io/drewferg11/split-flap-emulator:0.1.0@sha256:acd9a51fe50c91530df3e1583ce070cb17e712d31d8d415654c43d97879d3935`.
+  `ghcr.io/drewferg11/split-flap-display-emulator:0.1.0@sha256:acd9a51fe50c91530df3e1583ce070cb17e712d31d8d415654c43d97879d3935`.
   Docker pulls by the digest; the tag is only for readers.
 - The release gate ([Split-Flap-Display#85](https://github.com/DrewFerg11/Split-Flap-Display/pull/85))
   sets `FLAPSIM_IMAGE` to the digest-only reference above, because `tools.verify_release_gate`
@@ -27,17 +27,17 @@ image pulls anonymously. Split-Flap-Display pins it two ways:
 
 Golden image checks explicitly mount the checksum-bound
 [known-issues baseline](../baselines/v1.4.2-golden.yaml), following the accepted
-[#15 policy](https://github.com/DrewFerg11/Split-Flap-Emulator/issues/15).
+[#15 policy](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues/15).
 Matched diagnostics and expected failures remain visible as
 `passed_with_known_issues`/`xfail`, including the
-[I2C scheduling artifact #14](https://github.com/DrewFerg11/Split-Flap-Emulator/issues/14).
+[I2C scheduling artifact #14](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues/14).
 A baseline is not a firmware fix; new-firmware release checks use no baseline.
 
 ## Run a released image
 
 After a verified version is published, substitute its recorded version for
 `<version>` and the actual firmware release for `vX.Y.Z`. Prefer the immutable
-`ghcr.io/drewferg11/split-flap-emulator@sha256:...` reference recorded by publication when
+`ghcr.io/drewferg11/split-flap-display-emulator@sha256:...` reference recorded by publication when
 integrating a release gate.
 
 ```sh
@@ -46,7 +46,7 @@ mkdir -p out/smoke-8 out/smoke-16
 docker run --rm --network none --user "$(id -u):$(id -g)" \
   --mount "type=bind,source=$firmware_path,target=/firmware.bin,readonly" \
   --mount "type=bind,source=$(realpath out/smoke-8),target=/out" \
-  ghcr.io/drewferg11/split-flap-emulator:<version> run \
+  ghcr.io/drewferg11/split-flap-display-emulator:<version> run \
   --firmware /firmware.bin --hardware esp32-8-single \
   --scenario release-smoke-8 --timing ci --var FIRMWARE_VERSION=vX.Y.Z \
   --out /out/run
@@ -93,7 +93,7 @@ browser uses:
 mkdir -p out
 docker run -d --name splitflap --user "$(id -u):$(id -g)" -p 8765:8765 \
   --mount "type=bind,source=$(realpath out),target=/out" \
-  ghcr.io/drewferg11/split-flap-emulator:<version> serve \
+  ghcr.io/drewferg11/split-flap-display-emulator:<version> serve \
   --hardware esp32-16-dual --firmware-release v1.4.2 --out /out/serve \
   --bind 0.0.0.0 --allow-host "$(hostname):8765"
 docker logs splitflap   # the URL with the panel key
@@ -117,7 +117,7 @@ mkdir -p out/native-8
 docker run --rm --network none --user "$(id -u):$(id -g)" \
   --mount "type=bind,source=$(realpath fw-src),target=/firmware-src,readonly" \
   --mount "type=bind,source=$(realpath out/native-8),target=/out" \
-  ghcr.io/drewferg11/split-flap-emulator:<version> run --mode native --firmware-src /firmware-src \
+  ghcr.io/drewferg11/split-flap-display-emulator:<version> run --mode native --firmware-src /firmware-src \
   --hardware esp32-8-single --scenario release-smoke-8 --var FIRMWARE_VERSION=v1.4.2 \
   --out /out/run
 ```
@@ -197,11 +197,11 @@ A stable `vX.Y.Z` updates `latest` only when no higher stable version is already
 published. Prereleases, such as `v0.1.0-dev.0`, never update `latest`. Publication
 runs serialize. The result artifact records image ID, source SHA, version,
 registry digest and immutable reference; the first is `v0.1.0`'s
-([run](https://github.com/DrewFerg11/Split-Flap-Emulator/actions/runs/39711368887), digest `sha256:acd9a51fe50c91530df3e1583ce070cb17e712d31d8d415654c43d97879d3935`).
+([run](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/actions/runs/39711368887), digest `sha256:acd9a51fe50c91530df3e1583ce070cb17e712d31d8d415654c43d97879d3935`).
 Multi-platform releases also record each platform's digest.
 
 When the `DOCKERHUB_IMAGE` repository variable is set (for example
-`drewferg11/split-flap-emulator`), the same index is also tagged on Docker Hub in the
+`drewferg11/split-flap-display-emulator`), the same index is also tagged on Docker Hub in the
 same `imagetools create` command, and publication fails unless the Docker Hub tags
 resolve to the GHCR digest. The README is synced to the Docker Hub description (a
 failure there only warns). Setup: [maintenance](maintenance.md#docker-hub-mirror).
@@ -227,7 +227,7 @@ checksum-bound baseline entry and regression/negative controls are documented in
 [scenario usage](scenarios.md). Strict policy and release commands are unchanged.
 The failed run skipped later lifecycle/rejection checks and published nothing.
 
-[Issue #7](https://github.com/DrewFerg11/Split-Flap-Emulator/issues/7) tracks exact
+[Issue #7](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues/7) tracks exact
 source/image identities, run links and temporary artifact pointers (14-day
 retention), alongside the acceptance evidence still required. Fresh current-source
 image/rejection verification and actual immutable publication are necessary;

@@ -1,21 +1,21 @@
 # Issue #20: live emulator control API — research and implementation plan
 
 Status: proposed; research only, no control API implemented by this document.
-Research date: 2026-10-21. Tracking: [#20](https://github.com/DrewFerg11/Split-Flap-Emulator/issues/20).
+Research date: 2026-10-21. Tracking: [#20](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues/20).
 
 ## Sources and exact revisions
 
 - Main: `885b7657012a39acb35017c81f23f3348c050704`, the merge of
-  [#29](https://github.com/DrewFerg11/Split-Flap-Emulator/pull/29), which implements
+  [#29](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/pull/29), which implements
   per-module calibration (#18). Research branch starts here.
 - Native mode is an open stack, not a merged feature:
 
   | PR | Head inspected | Scope / state |
   |---|---|---|
-  | [#27](https://github.com/DrewFerg11/Split-Flap-Emulator/pull/27) | `0ed2ca3dfaac9d97d429c0dfcdf4a8a5ca98dbab` | Host shims, shared model, resume; ready |
-  | [#30](https://github.com/DrewFerg11/Split-Flap-Emulator/pull/30) | `0fcff6d095870456ddaa7916caec9c7799b63878` | Native runner, sockets, firmware HTTP; draft on #27 |
-  | [#31](https://github.com/DrewFerg11/Split-Flap-Emulator/pull/31) | `139c5734a0219bfee830924ff642ed0c5aa727f0` | MQTT, NVS seeds, controlled wall clock; draft on #30 |
-  | [#32](https://github.com/DrewFerg11/Split-Flap-Emulator/pull/32) | `9bc7297765c2cd3387e0f1eab608ba7dda211378` | Container and firmware CI; draft on #31 |
+  | [#27](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/pull/27) | `0ed2ca3dfaac9d97d429c0dfcdf4a8a5ca98dbab` | Host shims, shared model, resume; ready |
+  | [#30](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/pull/30) | `0fcff6d095870456ddaa7916caec9c7799b63878` | Native runner, sockets, firmware HTTP; draft on #27 |
+  | [#31](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/pull/31) | `139c5734a0219bfee830924ff642ed0c5aa727f0` | MQTT, NVS seeds, controlled wall clock; draft on #30 |
+  | [#32](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/pull/32) | `9bc7297765c2cd3387e0f1eab608ba7dda211378` | Container and firmware CI; draft on #31 |
 
   Read the cumulative #32 tree in a separate detached worktree. Its merge base
   with current main is `e197cd7`: it does **not** yet include #18's per-module
@@ -31,9 +31,9 @@ Research date: 2026-10-21. Tracking: [#20](https://github.com/DrewFerg11/Split-F
   serial-number module addressing and power topology differ from ours. Its
   CC-BY-NC-SA-4.0 code is not compatible with copying into this GPL-2.0-only
   project; use it as behavioral reference and write the implementation afresh.
-- Read related [#19](https://github.com/DrewFerg11/Split-Flap-Emulator/issues/19)
-  (faults), [#21](https://github.com/DrewFerg11/Split-Flap-Emulator/issues/21)
-  (live panel/serve), and [#22](https://github.com/DrewFerg11/Split-Flap-Emulator/issues/22)
+- Read related [#19](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues/19)
+  (faults), [#21](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues/21)
+  (live panel/serve), and [#22](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues/22)
   (first boot). Keep those responsibilities distinct from the transport work.
 
 ## What the code establishes
@@ -403,7 +403,7 @@ telemetry (#78), declarative scenario controls (#80) and installed-package, imag
 lifecycle acceptance (#81). #81's final CI exposed one UART reset-framing case in
 amd64 installed runtime-controls acceptance; its follow-up (#89) merged as `113cc7d`.
 
-CI on that commit ([run 40112147620](https://github.com/DrewFerg11/Split-Flap-Emulator/actions/runs/40112147620))
+CI on that commit ([run 40112147620](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/actions/runs/40112147620))
 passed all 12 jobs: fast checks; native golden and sanitizer lanes (control and
 mechanics across reset, declarative controls, deterministic faults and recovery,
 runtime speed, controller power and checkpoint resume, bounded WebSocket cleanup, the

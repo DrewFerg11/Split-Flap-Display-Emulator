@@ -1,7 +1,7 @@
 # Realistic drum verification findings
 
 Measured on 2026-10-20 (America/Indianapolis) for issue
-[#16](https://github.com/DrewFerg11/Split-Flap-Emulator/issues/16).
+[#16](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues/16).
 These are emulator findings, pending comparison with a physical display.
 The measurements below describe the #16 presets. Issue #18 subsequently adds
 sensor width and polarity variation to the realistic presets; see
@@ -23,7 +23,7 @@ describe the old v1.4.0 input and are not evidence about v1.4.1.
 ## Historical v1.4.0 input blocker (resolved on main)
 
 The following records the initial investigation before rebasing onto
-`e5b3dde` ([#26](https://github.com/DrewFerg11/Split-Flap-Emulator/pull/26)).
+`e5b3dde` ([#26](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/pull/26)).
 That main-branch change deliberately pins the v1.4.1 firmware and retires the
 rc.1 version exception. The v1.4.0 checksum failure below is historical and no
 longer describes the current golden input.

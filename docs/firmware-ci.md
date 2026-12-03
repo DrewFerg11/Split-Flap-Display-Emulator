@@ -1,6 +1,6 @@
 # Native-mode checks in Split-Flap Display CI
 
-Plan step 6 of [#24](https://github.com/DrewFerg11/Split-Flap-Emulator/issues/24). The firmware
+Plan step 6 of [#24](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues/24). The firmware
 repository runs one **required** job that builds each pull request's own source in native mode
 and runs the emulator's scenarios against it. QEMU mode against the released image stays the
 release gate, and a [nightly QEMU job](#nightly-qemu-run) boots `main`'s factory image ahead of it.
@@ -10,7 +10,7 @@ source inside it with `--network none` (the pinned libraries ship in the image),
 scenario in it. It needs no emulator checkout, no host toolchain and no registry login (the image
 is public). [`firmware-native-ci.yml`](firmware-native-ci.yml) mirrors the job as installed in
 Split-Flap-Display's `.github/workflows/ci-emulator-native.yml` (**CI / Emulator (native)**, required check **Emulator (native)**). `FLAPSIM_IMAGE` is
-`ghcr.io/drewferg11/split-flap-emulator:<version>@sha256:<digest>`: Docker pulls by the digest, and
+`ghcr.io/drewferg11/split-flap-display-emulator:<version>@sha256:<digest>`: Docker pulls by the digest, and
 the tag is there for readers. To move to a newer emulator, update both from the digest that
 release's publication recorded.
 

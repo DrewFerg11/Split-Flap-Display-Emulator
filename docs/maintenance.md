@@ -143,7 +143,7 @@ and every applied known issue when the exact current candidate passes verificati
 Record fresh CI timings and the immutable digest when acceptance passes; do not
 claim the release gate's approximately 15-minute target from these partial runs.
 
-[Emulator #14](https://github.com/DrewFerg11/Split-Flap-Emulator/issues/14)
+[Emulator #14](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues/14)
 tracks the intermittent 16-module I2C timeouts (read Error 263, write code 5). Their
 cause is established: QEMU's single-threaded core scheduling lets ESP-IDF's I2C ISR
 on core 1 be parked mid-handler while the `Wire1` task on core 0 starts its next
@@ -165,7 +165,7 @@ Firmware licensing is separate; firmware is never distributed in this image.
 To extract corresponding sources without starting a firmware run:
 
 ```sh
-image_ref=ghcr.io/drewferg11/split-flap-emulator:<version>
+image_ref=ghcr.io/drewferg11/split-flap-display-emulator:<version>
 container_id=$(docker create "$image_ref" --help)
 docker cp "$container_id:/usr/share/doc/flapsim" ./flapsim-sources
 docker rm "$container_id"
@@ -235,12 +235,12 @@ the tag.
 
 Off unless configured, as in numbers-go-up. To enable it:
 
-1. Create the Docker Hub repository (e.g. `drewferg11/split-flap-emulator`) and a
+1. Create the Docker Hub repository (e.g. `drewferg11/split-flap-display-emulator`) and a
    personal access token with **Read, Write, Delete** scope (Delete is needed only to
    update the description).
 2. In the `release` environment, add the secrets `DOCKERHUB_USERNAME` and
    `DOCKERHUB_TOKEN`.
-3. Add the repository variable `DOCKERHUB_IMAGE` = `drewferg11/split-flap-emulator`.
+3. Add the repository variable `DOCKERHUB_IMAGE` = `drewferg11/split-flap-display-emulator`.
 
 `authorize` fails before anything is built if the variable is set but either secret is
 missing, or if the name is not `<namespace>/<name>` in lowercase. Unset the variable to
@@ -249,7 +249,7 @@ publish to GHCR only.
 ### Pre-flight checklist for a release
 
 Run through this before pushing a tag; the first release to use the multi-arch and
-mirror path ([#63](https://github.com/DrewFerg11/Split-Flap-Emulator/issues/63)) is the
+mirror path ([#63](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues/63)) is the
 dry run for the real one.
 
 Repository settings (cannot be checked from the repository itself):
@@ -261,7 +261,7 @@ Repository settings (cannot be checked from the repository itself):
       lowercase, the Docker Hub repository exists, and the `release` environment has
       `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` (token scope Read, Write, Delete for the
       description sync). Leave the variable unset to publish to GHCR only.
-- [ ] The GHCR package `split-flap-emulator` is public and still linked to this repository.
+- [ ] The GHCR package `split-flap-display-emulator` is public and still linked to this repository.
 - [ ] Actions can run on `ubuntu-24.04-arm` (free for public repositories only).
 
 Repository state:
@@ -281,7 +281,7 @@ Expected result for tag `vX.Y.Z` (version `X.Y.Z`):
 
 | Where | Tags | Notes |
 |---|---|---|
-| `ghcr.io/drewferg11/split-flap-emulator` | `X.Y.Z-amd64`, `X.Y.Z-arm64` | One verified image each |
+| `ghcr.io/drewferg11/split-flap-display-emulator` | `X.Y.Z-amd64`, `X.Y.Z-arm64` | One verified image each |
 | same | `X.Y.Z` | Index of both; its digest is the reference to pin |
 | same | `latest` | Stable releases only, and only if no higher stable version exists |
 | `docker.io/$DOCKERHUB_IMAGE` | `X.Y.Z` (and `latest` as above) | Same digest as GHCR, or publication fails |
@@ -292,7 +292,7 @@ After the run:
       the source SHA, `platform_digests` for both architectures, the index `digest`,
       `latest_promoted` as expected and, with the mirror on, a `mirror_reference` with that
       same digest.
-- [ ] `docker buildx imagetools inspect ghcr.io/drewferg11/split-flap-emulator:X.Y.Z` lists
+- [ ] `docker buildx imagetools inspect ghcr.io/drewferg11/split-flap-display-emulator:X.Y.Z` lists
       `linux/amd64` and `linux/arm64`, and the digest equals the recorded one. Repeat for
       `docker.io/$DOCKERHUB_IMAGE:X.Y.Z` when mirrored.
 - [ ] Both pulls work anonymously, and `docker run --rm <ref> --help` works on an amd64 and

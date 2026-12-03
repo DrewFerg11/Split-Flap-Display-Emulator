@@ -1,4 +1,4 @@
-# Split-Flap-Emulator: POC findings and MVP implementation plan
+# Split-Flap-Display-Emulator: POC findings and MVP implementation plan
 
 **Status:** Proof of concept complete (October 2026). MVP phases 1–5 are merged and the first image (`v0.1.0`) is published; phase 6's emulator side (PR #17) is merged and its companion firmware gate is not active yet.
 **Audience:** whoever builds the MVP. This document is meant to be enough on its own.
@@ -135,7 +135,7 @@ Key facts about the fork, verified in the POC:
 
 ## 5. What the POC built
 
-The POC code was removed from the tree after the MVP; it is in [git history](https://github.com/DrewFerg11/Split-Flap-Emulator/tree/e0bd4215d8c3f7ad67b8e8568dad5e5a1ad671cf/poc), with a `README.md` there for how to reproduce.
+The POC code was removed from the tree after the MVP; it is in [git history](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/tree/e0bd4215d8c3f7ad67b8e8568dad5e5a1ad671cf/poc), with a `README.md` there for how to reproduce.
 
 | File | Purpose |
 |---|---|
@@ -265,7 +265,7 @@ acting on them.
 Proposed repository layout:
 
 ```
-split-flap-emulator/
+split-flap-display-emulator/
 ├── README.md
 ├── LICENSE                     # GPLv2
 ├── docs/                       # this document, usage docs, images
@@ -311,14 +311,14 @@ implementation is merged and acceptance passes. See the [ordered PR queue](imple
 
 | Phase | Tracking issue | Original steps | Status |
 |---|---|---|---|
-| 1 | [Project foundation, pinned QEMU integration, and initial CI](https://github.com/DrewFerg11/Split-Flap-Emulator/issues/2) | 0–2; initial regression checks from 11 | Merged: [PR #9](https://github.com/DrewFerg11/Split-Flap-Emulator/pull/9); [current CI passed](https://github.com/DrewFerg11/Split-Flap-Emulator/actions/runs/39358214724); Hermes approved before merge; merged as `9663764`; [ADR](../adr/0001-qemu-integration.md) |
-| 2 | [Production hardware model and configuration](https://github.com/DrewFerg11/Split-Flap-Emulator/issues/3) | 3–4 | Merged: [PR #10](https://github.com/DrewFerg11/Split-Flap-Emulator/pull/10) as `3eebd00`; both real layouts and CI passed; Hermes approved before merge; [hardware/schema contract](../hardware-model.md) |
-| 3 | [Isolated runner and process supervision](https://github.com/DrewFerg11/Split-Flap-Emulator/issues/4) | 5 | Merged: [PR #11](https://github.com/DrewFerg11/Split-Flap-Emulator/pull/11) as `e237b07`; [runner contract](../runner.md); all three CI jobs and 144 local tests passed; Hermes approved before merge |
-| 4 | [Scenarios, smoke tests, reports, and replay](https://github.com/DrewFerg11/Split-Flap-Emulator/issues/5) | 6–8; golden regression checks from 11 | Implementation merged in [PR #12](https://github.com/DrewFerg11/Split-Flap-Emulator/pull/12) as `2004377`; Hermes approved, all seven CI jobs pass using [#15](https://github.com/DrewFerg11/Split-Flap-Emulator/issues/15); full strict firmware-functional follow-up remains open |
-| 5 | [Docker packaging, verified publishing, and maintenance](https://github.com/DrewFerg11/Split-Flap-Emulator/issues/6) | 9; maintenance from 11 | Merged in [PR #13](https://github.com/DrewFerg11/Split-Flap-Emulator/pull/13) as `dd6a432`; `v0.1.0` published by [Release / Tag](https://github.com/DrewFerg11/Split-Flap-Emulator/actions/runs/39711368887) as `ghcr.io/drewferg11/split-flap-emulator@sha256:acd9a51fe50c91530df3e1583ce070cb17e712d31d8d415654c43d97879d3935` after full image verification |
-| 6 | [Firmware release gating](https://github.com/DrewFerg11/Split-Flap-Emulator/issues/7) | 10; companion firmware-repository PR | Emulator side merged in [PR #17](https://github.com/DrewFerg11/Split-Flap-Emulator/pull/17); [companion firmware PR #85](https://github.com/DrewFerg11/Split-Flap-Display/pull/85) pins the v0.1.0 digest and gate helper; what remains is strict firmware passes (SFD#54/#84 fixed by merged SFD#91; #14 fix in SFD#90) and activation with hosted dry-run evidence; no active gate claimed |
+| 1 | [Project foundation, pinned QEMU integration, and initial CI](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues/2) | 0–2; initial regression checks from 11 | Merged: [PR #9](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/pull/9); [current CI passed](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/actions/runs/39358214724); Hermes approved before merge; merged as `9663764`; [ADR](../adr/0001-qemu-integration.md) |
+| 2 | [Production hardware model and configuration](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues/3) | 3–4 | Merged: [PR #10](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/pull/10) as `3eebd00`; both real layouts and CI passed; Hermes approved before merge; [hardware/schema contract](../hardware-model.md) |
+| 3 | [Isolated runner and process supervision](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues/4) | 5 | Merged: [PR #11](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/pull/11) as `e237b07`; [runner contract](../runner.md); all three CI jobs and 144 local tests passed; Hermes approved before merge |
+| 4 | [Scenarios, smoke tests, reports, and replay](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues/5) | 6–8; golden regression checks from 11 | Implementation merged in [PR #12](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/pull/12) as `2004377`; Hermes approved, all seven CI jobs pass using [#15](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues/15); full strict firmware-functional follow-up remains open |
+| 5 | [Docker packaging, verified publishing, and maintenance](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues/6) | 9; maintenance from 11 | Merged in [PR #13](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/pull/13) as `dd6a432`; `v0.1.0` published by [Release / Tag](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/actions/runs/39711368887) as `ghcr.io/drewferg11/split-flap-display-emulator@sha256:acd9a51fe50c91530df3e1583ce070cb17e712d31d8d415654c43d97879d3935` after full image verification |
+| 6 | [Firmware release gating](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues/7) | 10; companion firmware-repository PR | Emulator side merged in [PR #17](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/pull/17); [companion firmware PR #85](https://github.com/DrewFerg11/Split-Flap-Display/pull/85) pins the v0.1.0 digest and gate helper; what remains is strict firmware passes (SFD#54/#84 fixed by merged SFD#91; #14 fix in SFD#90) and activation with hosted dry-run evidence; no active gate claimed |
 
-[View all MVP issues](https://github.com/DrewFerg11/Split-Flap-Emulator/issues?q=is%3Aissue%20label%3Amvp).
+[View all MVP issues](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues?q=is%3Aissue%20label%3Amvp).
 Each issue uses the `[MVP n/6]` title prefix and `mvp` label, with implementation checklists, dependencies,
 tests/workflow requirements, acceptance criteria, and scope boundaries.
 
@@ -588,7 +588,7 @@ In rough priority order:
 ## 14. Open questions
 
 **Decided**
-- Name: `Split-Flap-Emulator`. Licence: **GPLv2** (required by QEMU). The firmware's licence is unaffected.
+- Name: `Split-Flap-Display-Emulator`. Licence: **GPLv2** (required by QEMU). The firmware's licence is unaffected.
 - Platform: lcgamboa QEMU fork, pinned. Hosting for gating: GitHub-hosted runners.
 
 **Scope and value**
