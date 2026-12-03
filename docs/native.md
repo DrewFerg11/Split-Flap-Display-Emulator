@@ -172,6 +172,38 @@ connected boot path homing to `OK` before blanking.
 - **Randomness** (`random()`, `esp_random()`) is a deterministic xorshift seeded from
   `random_seed` and the boot number, not a hardware RNG.
 
+## Optional I2C movement core check
+
+Set `FLAPSIM_CHECK_I2C_CORE=1` in the native process environment to check that
+`bus1Move` and `bus2Move` execute on the core recorded by their bus's most recent
+`begin()`. The shim logs the first matching transfer on each bus. A mismatch
+logs an error with the bus, initialization core, movement core and task name,
+then exits with status 1. Initialization-time discovery from the loop task is
+allowed, and both reads and writes from movement tasks are checked. Normal runs
+are unchanged when the variable is absent.
+
+This is a structural regression check for
+[Split-Flap-Display#90](https://github.com/DrewFerg11/Split-Flap-Display/pull/90).
+It does not simulate the ESP-IDF interrupt completion race or prove its frequency
+on physical hardware. Run the same strict 16-module scenario against both the
+base and candidate: the base should report a bus-1 core mismatch, while the
+candidate must report matching cores for both buses and finish the scenario.
+Also run the base without the check as a control. No known-issues baseline should
+be used for this comparison.
+
+After building both revisions with these shims, run the bounded comparison:
+
+```sh
+python -m tools.verify_i2c_core --base-build build/native/base \
+  --candidate-build build/native/candidate --out runs/i2c-core
+```
+
+It runs the base normally, the base with the check, and the candidate with the
+check. Only the specific bus-1 mismatch qualifies as the expected base failure;
+the candidate must finish the strict scenario and report both matching cores.
+`summary.json` records commands, firmware provenance, diagnostics and outcomes.
+An unrelated base failure or missing candidate diagnostic fails verification.
+
 ## Limits
 
 - Native mode does not test the shipped binary: not its build flags beyond `-D` defines, the

@@ -14,4 +14,5 @@ void vTaskDelay(TickType_t ticks);
 TickType_t xTaskGetTickCount(void);
 TaskHandle_t xTaskGetCurrentTaskHandle(void);
 BaseType_t xPortGetCoreID(void);
+const char *pcTaskGetName(TaskHandle_t task);
 void taskYIELD(void);

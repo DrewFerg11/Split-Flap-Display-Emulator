@@ -179,6 +179,9 @@ void clock() {
     static int ran = 0;
     xTaskCreatePinnedToCore(
         [](void *semaphore) {
+            CHECK(xPortGetCoreID() == 0);
+            CHECK(std::string(pcTaskGetName(nullptr)) == "test");
+            CHECK(std::string(pcTaskGetName(xTaskGetCurrentTaskHandle())) == "test");
             ran++;
             xSemaphoreGive(static_cast<SemaphoreHandle_t>(semaphore));
             vTaskDelete(NULL);

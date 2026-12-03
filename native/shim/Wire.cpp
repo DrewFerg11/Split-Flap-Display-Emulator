@@ -2,8 +2,13 @@
 #include "Wire.h"
 
 #include "Arduino.h"
+#include "freertos/task.h"
 #include "host.h"
 #include "vclock.h"
+
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
 
 extern "C" {
 #include "model.h"
@@ -30,7 +35,35 @@ bool TwoWire::begin(int, int, uint32_t frequency) {
     if (frequency)
         clock = frequency;
     started = true;
+    init_core = xPortGetCoreID();
+    core_reported = false;
     return true;
+}
+
+/* Optional structural regression check, not a simulation of ESP-IDF's interrupt race.
+ * Setup-time discovery may use another core; only the pinned movement tasks are checked. */
+void TwoWire::checkMovementCore() {
+    const char *enabled = std::getenv("FLAPSIM_CHECK_I2C_CORE");
+    const char *task = pcTaskGetName(nullptr);
+    if (!enabled || std::strcmp(enabled, "1") ||
+        (std::strcmp(task, "bus1Move") && std::strcmp(task, "bus2Move")))
+        return;
+    int core = xPortGetCoreID();
+    if (core != init_core) {
+        flapsim_log('E', "Wire.cpp", __LINE__, "checkMovementCore",
+                    "I2C core mismatch: bus=%u init=%d movement=%d task=%s", unsigned(bus),
+                    init_core, core, task);
+        /* Stop once, with evidence, rather than flooding every motor step or rebooting.
+         * _Exit skips static destructors: other threads may be mid-transfer holding locks. */
+        std::fflush(nullptr);
+        std::_Exit(1);
+    }
+    if (!core_reported) {
+        flapsim_log('I', "Wire.cpp", __LINE__, "checkMovementCore",
+                    "I2C core match: bus=%u init=%d movement=%d task=%s", unsigned(bus), init_core,
+                    core, task);
+        core_reported = true;
+    }
 }
 
 bool TwoWire::end() {
@@ -68,6 +101,7 @@ uint8_t TwoWire::endTransmission(bool) {
         flapsim_log('E', "Wire.cpp", 448, "endTransmission", "NULL TX buffer pointer");
         return 4;
     }
+    checkMovementCore();
     transmitting = false;
     std::lock_guard<std::timed_mutex> model(flapsim::host::model_lock());
     if (event(bus, target, kStartSend) != 0) {
@@ -88,6 +122,7 @@ size_t TwoWire::requestFrom(uint16_t address, size_t size, bool) {
         flapsim_log('E', "Wire.cpp", 481, "requestFrom", "NULL buffer pointer");
         return 0;
     }
+    checkMovementCore();
     size = std::min(size, kBufferSize);
     std::lock_guard<std::timed_mutex> model(flapsim::host::model_lock());
     if (event(bus, address, kStartRecv) != 0) {
