@@ -353,6 +353,7 @@ class ScenarioExecutor:
     def wait_display(self, context, value, result):
         if value.get("allow_unchanged") and not self.command_baseline:
             raise ExecutionFailed("allow_unchanged requires a preceding mutating HTTP command")
+        texts = value["text"] if isinstance(value["text"], list) else [value["text"]]
         while True:
             if value.get("history"):
                 states = self.historical_settlements(context)
@@ -378,8 +379,9 @@ class ScenarioExecutor:
                     if not unchanged:
                         continue
                 result["flap_errors"] = [m["flap_error"] for m in state["modules"]]
-                matches = display_matches(value["text"], state["text"])
-                aligned = display_aligned(state, value["text"])
+                expected = next((t for t in texts if display_matches(t, state["text"])), None)
+                matches = expected is not None
+                aligned = matches and display_aligned(state, expected)
                 result["alignment_failed"] = result.get("alignment_failed", False) or (
                     matches and not aligned
                 )

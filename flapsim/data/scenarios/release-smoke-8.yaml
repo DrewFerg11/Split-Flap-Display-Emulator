@@ -6,7 +6,9 @@ steps:
     timeout: 120
   - wait_serial: "AP IP Address: http://192.168.4.1"
     timeout: 30
-  - wait_display: {text: XXXXXXXX}
+  # Firmware up to v1.4.2 starts with sixteen modules and shows X; later firmware finds no
+  # second row and shows the Wi-Fi error straight away.
+  - wait_display: {text: [XXXXXXXX, "WIFI ERR"]}
     timeout: 120
   - expect_serial: "Firmware: ${FIRMWARE_VERSION} ("
   - http: {path: /version, status: 200, json: {version: "${FIRMWARE_VERSION}"}, wait_ready: true}
@@ -15,7 +17,8 @@ steps:
   - http:
       method: POST
       path: /settings
-      body: {wire1Addresses: "", wire1Offsets: ""}
+      # The second row may already be empty; a new update password always restarts the display.
+      body: {wire1Addresses: "", wire1Offsets: "", otaPass: smoke}
       status: 200
       json: {type: success}
     timeout: 60
