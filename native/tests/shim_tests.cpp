@@ -437,6 +437,8 @@ void wall_clock() {
 void sockets() {
     uint16_t port;
     int listener = listening_socket(&port);
+    CHECK(WiFi.softAP("setup") && WiFi.softAPgetStationNum() == 0);
+    WiFi.softAPdisconnect(true);
     WiFiClient client;
     IPAddress loopback(127, 0, 0, 1);
     CHECK(!client.connect(loopback, port)); /* no station association yet */

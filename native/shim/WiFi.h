@@ -68,6 +68,7 @@ class WiFiClass {
                 int max_connections = 4, bool ftm = false);
     bool softAPdisconnect(bool wifi_off = false);
     IPAddress softAPIP();
+    uint8_t softAPgetStationNum() { return 0; } /* nobody ever joins: there is no radio */
     String softAPmacAddress() { return "24:0A:C4:00:01:11"; }
 
     int16_t scanNetworks(bool async = false, bool show_hidden = false);
