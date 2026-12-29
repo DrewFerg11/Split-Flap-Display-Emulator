@@ -122,11 +122,12 @@ def validate_step(step, hardware, services=(), *, mode="qemu", runtime_faulted=(
         validate_match(value)
     elif kind == "wait_display":
         fields(value, {"text"}, {"history", "allow_unchanged"})
-        text = value["text"]
-        if (
+        texts = value["text"] if isinstance(value["text"], list) else [value["text"]]
+        if not texts or any(
             not isinstance(text, str)
             or len(text) != len(hardware["modules"])
             or any(c != "." and c not in hardware["drum"]["flaps"] for c in text)
+            for text in texts
         ):
             raise ValueError("display text must have one flap character or '.' wildcard per module")
         for key in ["history", "allow_unchanged"]:

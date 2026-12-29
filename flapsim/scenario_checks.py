@@ -67,7 +67,7 @@ def serial_errors(text, policy, known=None, observed=None):
                 record["count"] += 1
         elif re.search(r"\[E\]|\b(error|failed|panic|abort|exception)\b", line, re.IGNORECASE):
             raise ExecutionFailed(f"unexpected serial error: {line}")
-    if policy.get("default_missing_bus1") and sorted(missing) != list(range(32, 40)):
+    if policy.get("default_missing_bus1") and sorted(missing) not in ([], list(range(32, 40))):
         raise ExecutionFailed(
-            f"expected one default-bus write failure per absent module; got {missing}"
+            f"expected one default-bus write failure per absent module, or none; got {missing}"
         )

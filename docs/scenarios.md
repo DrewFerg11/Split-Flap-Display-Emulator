@@ -174,7 +174,7 @@ are rejected. There is no shell evaluation.
 |---|---|
 | `wait_serial` | Literal nonempty string, `{contains: text}`, or `{regex: expression}`; wait for a new match at/after the serial cursor and advance the cursor past it. Regex uses multiline matching and must consume characters. |
 | `expect_serial` | Same matcher; search all observed serial history immediately without advancing the cursor. Missing evidence is an assertion failure. |
-| `wait_display` | `{text: " HELLO  "}`; exact module-order text, with `.` as a one-module wildcard. Spaces are significant. Requires a fresh all-module settlement. Optional `history` and `allow_unchanged` are described below. |
+| `wait_display` | `{text: " HELLO  "}`; exact module-order text, with `.` as a one-module wildcard. Spaces are significant. A list of texts accepts any one of them. Requires a fresh all-module settlement. Optional `history` and `allow_unchanged` are described below. |
 | `http` | Required `path` and integer `status`; optional `method` (`GET`/`POST`), JSON `body` for POST, `json` response expectation, and GET-only `wait_ready`. Paths target the run's loopback AP endpoint. Redirects are returned as their own status. Bodies are limited to 1 MiB. |
 | `assert_no_errors` | `{}` rejects new firmware error/panic/abort/exception lines and nonzero cumulative model stalls/anomalies. Its explicit narrow policy options are described below. |
 | `sleep_guest` | Positive seconds of model guest time. Wall time cannot satisfy it; the step/total wall deadline still applies. A backwards guest clock fails. |
@@ -226,7 +226,8 @@ followed by the exact ESP32 ROM banner (`ets Jul 29 2019 12:21:46`) is also
 recognized as an interrupted record. Raw serial evidence is unchanged; unknown
 characters, other sources, suffixes and errors still fail.
 `default_missing_bus1: true` requires
-exactly one code-2 write failure for each absent default address 32–39, and is
+exactly one code-2 write failure for each absent default address 32–39, or none at
+all (firmware after v1.4.2 looks for the second row first), and is
 valid only for the eight physical bus-0 modules. It is used before single-bus
 configuration; later checks reject all such missing-module writes.
 `faulted_modules: [0x25]` permits any number of code-2 write failures for the
@@ -247,7 +248,8 @@ The firmware API was checked at published tag v1.4.0:
 `{mode: dual-single, row1: HELLO, row2: WORLD, center: true}`.
 The tests assert physical text instead of deriving it from firmware state.
 
-`release-smoke-8.yaml` checks AP/initial X, serial+HTTP version, configures a
+`release-smoke-8.yaml` checks AP/initial X (or `WIFI ERR` once the firmware detects a
+missing second row), serial+HTTP version, configures a
 single bus, confirms a new software reboot, waits for `WIFI ERR`, reads persisted
 settings, sends HELLO, and verifies exact centered ` HELLO  `.
 `release-smoke-16.yaml` checks initial X, versions, then independent centered

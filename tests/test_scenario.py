@@ -461,6 +461,33 @@ def test_known_serial_errors_are_narrow_and_cannot_leak_past_reconfiguration(con
             executor([first]).execute(context)
 
 
+def test_display_wait_accepts_any_listed_text(context):
+    either = {"wait_display": {"text": ["WIFI ERR", "XXXXXXXX"]}, "timeout": 0.1}
+    result = executor([either]).execute(context)
+    assert result["steps"][0]["actual"] == "XXXXXXXX"
+    neither = {"wait_display": {"text": ["WIFI ERR", "HELLOXXX"]}, "timeout": 0.1}
+    with pytest.raises(TimeoutError):
+        executor([neither]).execute(context)
+    for texts in [[], ["XXXXXXXX", "HELLO"]]:
+        with pytest.raises(ValueError, match="display text"):
+            executor([{"wait_display": {"text": texts}}])
+
+
+@pytest.mark.parametrize(
+    "missing, accepted", [(range(32, 40), True), ((), True), (range(32, 39), False)]
+)
+def test_missing_second_row_reports_every_module_or_none(context, missing, accepted):
+    (context.out / "serial.log").write_text(
+        "".join(f"Error writing data to module {m}, error code: 2\n" for m in missing)
+    )
+    engine = executor([{"assert_no_errors": {"default_missing_bus1": True}}])
+    if accepted:
+        engine.execute(context)
+    else:
+        with pytest.raises(ExecutionFailed, match="per absent module"):
+            engine.execute(context)
+
+
 @pytest.mark.parametrize("tail,code", [("[7][E] late firmware failure\n", 5), ("Ready\n", 0)])
 def test_runner_final_serial_sweep_without_an_explicit_error_assertion(
     arguments, monkeypatch, tail, code

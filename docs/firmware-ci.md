@@ -18,7 +18,7 @@ release's publication recorded.
 
 | Scenario | Layout | Covers |
 |---|---|---|
-| `release-smoke-8` | `esp32-8-single` | boot to X, version banner and `/version`, hardware settings reboot, `WIFI ERR`, `HELLO` |
+| `release-smoke-8` | `esp32-8-single` | boot to X or `WIFI ERR`, version banner and `/version`, hardware settings reboot, `WIFI ERR`, `HELLO` |
 | `release-smoke-16` | `esp32-16-dual` | dual-bus boot, `dual-single` HELLO / WORLD, idempotent repeat |
 | `mqtt-native-8` | `esp32-8-single` | Wi-Fi + broker from seeded settings, Home Assistant discovery, MQTT `set` → drums, state |
 | `clock-dst-native-8` | `esp32-8-single` | time mode in Central European Time across spring-forward |
