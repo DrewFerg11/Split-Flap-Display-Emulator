@@ -24,6 +24,8 @@ steps:
   - reset: {id: 1}
   - wait_serial: "Error writing data to module 37, error code: 2"
     timeout: 60
+  - wait_display: {text: "             .  ", history: true}
+    timeout: 120
   - wait_display: {text: "XXXXXXXXXXXXX.XX"}
     timeout: 180
   - assert_no_errors: {fresh_nvs: true, faulted_modules: [37]}
@@ -34,13 +36,18 @@ steps:
       addr: 37
       faults: {i2c: ok}
   - reset: {id: 2}
+  # Homing ends on blanks, so the X from before the restart can't match.
   - wait_serial: Homing
     timeout: 60
+  - wait_display: {text: "                ", history: true}
+    timeout: 120
   - wait_display: {text: XXXXXXXXXXXXXXXX}
     timeout: 180
   - power_cycle: {off_id: 1, on_id: 2, off_seconds: 0.05}
   - wait_serial: Homing
     timeout: 60
+  - wait_display: {text: "                ", history: true}
+    timeout: 120
   - wait_display: {text: XXXXXXXXXXXXXXXX}
     timeout: 180
   - assert_no_errors: {fresh_nvs: true}

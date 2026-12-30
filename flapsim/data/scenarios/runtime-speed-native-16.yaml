@@ -9,13 +9,18 @@ steps:
     timeout: 180
   - set_speed: {id: 1, speed: 10}
   - reset: {id: 1}
+  # Homing ends on blanks, so the X from before the restart can't match.
   - wait_serial: Homing
     timeout: 60
+  - wait_display: {text: "                ", history: true}
+    timeout: 120
   - wait_display: {text: XXXXXXXXXXXXXXXX}
     timeout: 180
   - power_cycle: {off_id: 1, on_id: 2}
   - wait_serial: Homing
     timeout: 60
+  - wait_display: {text: "                ", history: true}
+    timeout: 120
   - wait_display: {text: XXXXXXXXXXXXXXXX}
     timeout: 180
   - set_speed: {id: 2, speed: 2}
