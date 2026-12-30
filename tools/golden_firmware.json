@@ -1,9 +1,9 @@
 {
   "repository": "DrewFerg11/Split-Flap-Display",
-  "tag": "v1.4.2",
-  "asset": "splitflap-esp32_n4-v1.4.2-factory.bin",
-  "url": "https://github.com/DrewFerg11/Split-Flap-Display/releases/download/v1.4.2/splitflap-esp32_n4-v1.4.2-factory.bin",
+  "tag": "v1.5.1",
+  "asset": "splitflap-esp32_n4-v1.5.1-factory.bin",
+  "url": "https://github.com/DrewFerg11/Split-Flap-Display/releases/download/v1.5.1/splitflap-esp32_n4-v1.5.1-factory.bin",
   "size": 4128768,
-  "sha256": "e65dc8d0aa30057cad41f3bca4425000308b17d0d9ad93b520b3dbf2c7d54c5a",
-  "source_commit": "5af2befc52883f3e2309536e6d760acf238c55dd"
+  "sha256": "daeffc08f6496d11b6990837e2ef452adb492293f0085229dd1faa0e5ba7e11f",
+  "source_commit": "f3e2971ec8640e3f5e8e0447a9c0a4317fd00ae8"
 }

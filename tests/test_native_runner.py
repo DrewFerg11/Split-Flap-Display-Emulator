@@ -220,7 +220,7 @@ def test_native_baseline_binds_a_clean_source_commit(tmp_path):
         baseline.check_source("1" * 40, False)
     with pytest.raises(ValueError, match="binds native firmware source"):
         baseline.check_firmware("0" * 64)
-    golden = load_known_issues(ROOT / "baselines/v1.4.2-golden.yaml")
+    golden = load_known_issues(ROOT / "baselines/v1.5.1-golden.yaml")
     with pytest.raises(ValueError, match="binds a QEMU firmware image"):
         golden.check_source(COMMIT, False)
 

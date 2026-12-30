@@ -950,24 +950,6 @@ def test_required_serial_lines_are_anchored_narrow_regexes(regex):
         requiring(regex)
 
 
-def test_the_golden_homing_expectation_needs_a_logged_write_timeout():
-    known = golden_baseline()
-    for serial, step, timed_out, expected in [
-        (WRITE_TIMEOUT, 3, True, True),
-        ("", 3, True, False),
-        (READ_TIMEOUT, 3, True, False),
-        (WRITE_TIMEOUT.replace("code: 5", "code: 2"), 3, True, False),
-        (WRITE_TIMEOUT, 3, False, False),
-        (WRITE_TIMEOUT, 4, True, False),
-    ]:
-        entry = known.expected_failure(
-            "release-smoke-16", step, "wait_display", "x", step_timed_out=timed_out, serial=serial
-        )
-        assert bool(entry) is expected, (serial, step, timed_out)
-        if entry:
-            assert entry["issue"] == "DrewFerg11/Split-Flap-Display-Emulator#94"
-
-
 def test_only_logged_write_timeouts_excuse_stalls():
     known = golden_baseline()
     assert known.excused_stalls("") == (0, [])

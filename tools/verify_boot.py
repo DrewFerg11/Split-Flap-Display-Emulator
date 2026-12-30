@@ -19,6 +19,12 @@ FLASH_SIZE = 4 * 1024 * 1024
 GOLDEN = json.loads((Path(__file__).with_name("golden_firmware.json")).read_text())
 
 
+def startup_text(hardware):
+    """What the golden firmware shows without Wi-Fi: "Wifi Err" on one row of eight, else X."""
+    count = len(hardware["modules"])
+    return "WIFI ERR" if count == 8 else "X" * count
+
+
 def checked_firmware(path: Path) -> bytes:
     data = path.read_bytes()
     checksum = hashlib.sha256(data).hexdigest()

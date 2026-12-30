@@ -60,18 +60,17 @@ explicit physical values.
 
 ```sh
 python -m tools.verify_model --fetch-only
-flapsim run --firmware firmware/splitflap-esp32_n4-v1.4.2-factory.bin \
+flapsim run --firmware firmware/splitflap-esp32_n4-v1.5.1-factory.bin \
   --hardware esp32-8-single-calibration --scenario calibration-8 \
-  --var FIRMWARE_VERSION=v1.4.2 --known-issues baselines/v1.4.2-golden.yaml \
+  --var FIRMWARE_VERSION=v1.5.1 --known-issues baselines/v1.5.1-golden.yaml \
   --out runs/calibration-8
 ```
 
 The scenario waits for the initial `Homing` message, saves only the eight
 `wireOffsets` through `POST /settings`, and reads back the exact offset CSV.
-It then waits for a software reset and AP readiness and requires `XXXXXXXX`
-with every drum centered, followed by model/serial error checks. The firmware's
-unused default second bus remains absent; each boot must produce exactly the known eight
-missing-address errors. No wiring or mode setting is changed to force a result.
+It then waits for a software reset and AP readiness and requires `WIFI ERR`
+with every drum centered, followed by model/serial error checks. The firmware
+finds no second row and drives the eight modules of the first. No wiring or mode setting is changed to force a result.
 
 The settings exchange is deliberately synchronized with the initial homing
 window: `display.init()` has finished reading settings, while `loop()` has not

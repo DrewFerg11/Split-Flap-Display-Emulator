@@ -5,9 +5,9 @@ and run a smoke scenario:
 
 ```sh
 python -m tools.verify_model --fetch-only
-flapsim run --firmware firmware/splitflap-esp32_n4-v1.4.2-factory.bin \
+flapsim run --firmware firmware/splitflap-esp32_n4-v1.5.1-factory.bin \
   --hardware esp32-8-single --scenario scenarios/release-smoke-8.yaml \
-  --var FIRMWARE_VERSION=v1.4.2 --known-issues baselines/v1.4.2-golden.yaml \
+  --var FIRMWARE_VERSION=v1.5.1 --known-issues baselines/v1.5.1-golden.yaml \
   --out runs/smoke-8
 ```
 
@@ -46,11 +46,11 @@ versions. Do not edit expectations to follow whatever the device reports.
 
 There is no version exception. The previous v1.4.0 golden image reported
 `v1.4.0-rc.1` (fixed in firmware by
-[SFD #87](https://github.com/DrewFerg11/Split-Flap-Display/pull/87)); the v1.4.2
+[SFD #87](https://github.com/DrewFerg11/Split-Flap-Display/pull/87)); the current
 golden image reports its own tag, so the exception was retired.
 
 `python -m tools.verify_negative_version --out runs/negative-versions` proves
-that exact-match expectations of the golden tag's prerelease (`v1.4.2-rc.1`, the
+that exact-match expectations of the golden tag's prerelease (`v1.5.1-rc.1`, the
 v1.4.0 failure mode in reverse) and a deliberately wrong `v9.9.9` both fail with
 exit 5 against the pinned image,
 produce failing JUnit evidence, and reap QEMU.
@@ -60,7 +60,7 @@ An unexpected pass, timeout or different failure makes this verifier fail.
 
 The QEMU golden run records the emulator's own I2C scheduling artifact
 (#14) that the strict smoke scenarios detect. To keep the emulator's own CI meaningful without hiding it,
-QEMU golden runs pass `--known-issues baselines/v1.4.2-golden.yaml`. The policy is
+QEMU golden runs pass `--known-issues baselines/v1.5.1-golden.yaml`. The policy is
 tracked in [#15](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues/15).
 
 - A baseline names one firmware SHA-256. Any other firmware is rejected before
@@ -74,8 +74,8 @@ tracked in [#15](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issue
   the run deadline). A match marks that step `xfail`, marks the remaining steps
   `skipped_known_issue`, and the run passes as **passed_with_known_issues**. An entry may
   add `requires_serial`, an anchored regex: it then applies only when some line of the run's
-  serial log matches, i.e. when the failure's known cause was observed. The golden baseline
-  uses it for the 16-module boot-homing timeout that follows a #14 write timeout
+  serial log matches, i.e. when the failure's known cause was observed. The golden baselines up
+  to v1.4.2 used it for the 16-module boot-homing timeout that followed a #14 write timeout
   ([#94](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues/94)).
 - Expectations are non-strict because the race is intermittent. Entries that
   did not occur are listed as "not observed" in the report.
@@ -98,11 +98,12 @@ diagnostic that SFD#86 splices into. Measured natively without any baseline, wit
 | `ef65640` | 6/6 pass | 0 |
 
 Firmware v1.4.2 (source commit `5af2bef`) carries the fix (SFD#91) and became the golden
-image. With the nightly `firmware-main-strict` job (`ci-nightly.yml`, firmware `main`, no
+image at the time. With the nightly `firmware-main-strict` job (`ci-nightly.yml`, firmware `main`, no
 baseline) green, the SFD#54 and SFD#86 entries were retired at v1.4.2, along with
 `tools/sfd86_patterns.py` and its tests, and the native baseline was deleted because
-nothing else remained in it. Only the #14 entries and the #94 expected failure stay, until
-the scheduling artifact itself is fixed.
+nothing else remained in it. The #94 expected failure was retired at v1.5.1: since v1.5.0 the
+firmware retries a failed write, and a failure no longer switches a module's sensor off for
+good. Only the #14 entries stay, until the scheduling artifact itself is fixed.
 
 ### Native-only setup and MQTT steps
 
@@ -130,7 +131,7 @@ spring-forward hour) and `date-rollover-native-8` (day, month and year at New Ye
 
 ### Native-mode baseline
 
-There is no native baseline at v1.4.2; native golden runs are strict. The mechanism remains: a
+There is no native baseline; native golden runs are strict. The mechanism remains: a
 native baseline binds `firmware_source_commit` instead of an image checksum, and applies only to
 a **clean** build of that commit (a dirty or different checkout is rejected before launch). A
 baseline binds exactly one of `firmware_sha256` (QEMU mode) or `firmware_source_commit`
@@ -146,7 +147,7 @@ modes: [qemu, native]   # optional; default both. Restrict when a step needs one
 steps:
   - wait_serial: "AP IP Address: http://192.168.4.1"
     timeout: 120
-  - wait_display: {text: XXXXXXXX}
+  - wait_display: {text: "WIFI ERR"}
     timeout: 120
   - http:
       path: /version
@@ -255,7 +256,7 @@ settings, sends HELLO, and verifies exact centered ` HELLO  `.
 `release-smoke-16.yaml` checks initial X, versions, then independent centered
 rows ` HELLO  ` / ` WORLD  `, followed by the explicit idempotent repeat.
 `homing-random.yaml` asserts the intermediate all-blank settlement and zero
-stalls/anomalies before completing startup X. PRs run seed 7 and the nightly workflow runs seeds 19 and 42.
+stalls/anomalies before completing the startup `WIFI ERR`. PRs run seed 7 and the nightly workflow runs seeds 19 and 42.
 `settings-race-8.yaml` stresses the settings store
 ([SFD#54](https://github.com/DrewFerg11/Split-Flap-Display/issues/54), #24) with the
 `settings_stress` step: each of `rounds` (1–500) sends one `POST /settings` with a new
@@ -268,11 +269,14 @@ mode (SFD#54); v1.4.2 passes all 30 rounds.
 updates, and then asserts no errors and no model faults. Run it with `--speed 50`: it takes
 about 3.5 wall minutes. The nightly workflow runs it (and `settings-race-8`) on the golden source under the
 native baseline; PR checks skip both to stay fast.
+`calibration-tool-8.yaml` does what a calibration tool does, through `/calibration` (firmware
+v1.5.0 and later): it gives one module flap positions that are a flap too far and switches
+another off, sees both on the drums, sees both again after a restart, and undoes them.
 `first-boot-8.yaml` / `first-boot-16.yaml` follow a new user from a blank flash
 ([#22](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues/22)): access point and
-no-Wi-Fi display, the compiled defaults in `GET /settings`, one save of layout (8 only),
-a calibration offset, name and MQTT broker through the access-point web UI, the reboot
-with every saved value read back and the new layout in effect, then
+no-Wi-Fi display, the defaults in `GET /settings`, one save of a
+calibration offset, name and MQTT broker through the access-point web UI, the reboot
+with every saved value read back (a password only as saved, never its value), then
 `POST /settings/reset` back to the first-boot display and defaults. After the reboot
 they wait for `Homing` before the display check; after the reset, which does not home,
 they wait for the blank settlement (`history: true`). Either way a display that already
@@ -323,8 +327,7 @@ local-host timing for CI measurements.
 
 The checksum-pinned published v1.4.1 image (like v1.4.0) did not pass both complete smokes
 ([firmware #54](https://github.com/DrewFerg11/Split-Flap-Display/issues/54): lost settings
-writes, and rebooted Preferences missing-key errors). v1.4.2 fixes it (SFD#91) and is the golden
-image, so the baseline no longer records those failures.
+writes, and rebooted Preferences missing-key errors). v1.4.2 fixed it (SFD#91), so the baseline no longer records those failures.
 
 The intermittent I2C read Error 263 and write `error code: 5` in
 [emulator #14](https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues/14)
@@ -335,8 +338,8 @@ the task's next transfer then has its interrupt ignored and times out. A write t
 times out loses one coil pattern, which can stall one drum. The golden baseline
 records both lines, and each logged write timeout (`explains_stalls: 1`) excuses at
 most one drum stall in the same run; anomalies, other write codes and stalls beyond
-that count still fail. The firmware logs only a module's first failed write per boot
-(`SplitFlapModule::hasErrored`), so later timeouts on that module are silent. Once
+that count still fail. The firmware logs a module's failed write once until a later one
+succeeds (`SplitFlapModule::hasErrored`), so more timeouts on that module can be silent. Once
 the run has logged one, the stalls the model counts in `lost_write_stalls` (each
 one followed a write that delivered only its address) are explained too. Scenario reports list tolerated stalls under the known issues.
 A faithful fix needs different core scheduling, tracked in #14.

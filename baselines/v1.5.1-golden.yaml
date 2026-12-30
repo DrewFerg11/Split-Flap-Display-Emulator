@@ -1,0 +1,34 @@
+# Known-issue baseline for the checksum-pinned v1.5.1 golden image (esp32_n4 factory).
+# Policy and exit criteria: https://github.com/DrewFerg11/Split-Flap-Display-Emulator/issues/15
+#
+# Used only by the emulator's own golden CI runs (--known-issues). Release gating of new firmware
+# never passes a baseline, so everything below fails there. Remove entries as their issues are fixed;
+# delete this file when it is empty.
+version: 1
+firmware_sha256: daeffc08f6496d11b6990837e2ef452adb492293f0085229dd1faa0e5ba7e11f
+description: >-
+  Published v1.5.1 esp32_n4 factory image. Only the QEMU-only #14 scheduling artifact remains.
+  Wire1's I2C driver has been installed on core 0 with its transfers since v1.4.2 (SFD#90), and
+  eight strict release-smoke-16 runs of v1.5.1 logged neither line. The entries stay until the
+  slower CI runners show the same. The #94 homing timeout was retired here: since v1.5.0 a failed
+  write is retried and no longer switches a module's sensor off for good.
+
+serial:
+  - issue: DrewFerg11/Split-Flap-Display-Emulator#14
+    reason: >-
+      Emulator scheduling artifact in 16-module dual-bus runs. QEMU runs the two cores in turn, so
+      when Wire1's I2C ISR runs on the other core from its task (core 1 and core 0 up to v1.4.1) it
+      can be parked between posting DONE to the task and setting the driver idle; the task's next transfer then has its interrupt ignored and
+      times out (here a hall-sensor read: Error 263). Real parallel cores cannot interleave this
+      way. A read loses no coil pattern, so this line excuses no stall.
+    regex: '^\[\s*\d+\]\[E\]\[Wire\.cpp:\d+\] requestFrom\(\): i2cRead returned Error 263$'
+  - issue: DrewFerg11/Split-Flap-Display-Emulator#14
+    reason: >-
+      The write-side form of the same emulator scheduling artifact: Wire endTransmission code 5
+      (timeout). Only the address reached the module, so its coil pattern was lost and one drum
+      stall may follow; each such line excuses one stall. The firmware logs a module's failed
+      write once until a later one succeeds, so once a line is logged, the stalls the model saw
+      follow an address-only write (lost_write_stalls, #79) are excused too. Other write codes (e.g. 2, missing module)
+      are not covered.
+    explains_stalls: 1
+    regex: '^Error writing data to module \d+, error code: 5$'

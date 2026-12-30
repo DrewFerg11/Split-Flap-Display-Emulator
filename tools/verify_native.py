@@ -30,6 +30,7 @@ from flapsim.process import stop_group  # noqa: E402
 from flapsim.runner import validate_timeline  # noqa: E402
 from flapsim.scenario import serial_errors  # noqa: E402
 from flapsim.state import read_settlement, validate_state  # noqa: E402
+from tools.verify_boot import startup_text  # noqa: E402
 
 CASES = ["boot", "improv-reboot", "control"]
 
@@ -207,7 +208,7 @@ def verify(args):
                 return snapshot if not snapshot["state"]["settled"] else None
 
             result["control"] = {"moving": run.wait("live moving snapshot", moving, deadline)}
-        boot = run.wait("startup settlement at X", run.settled("X" * count), deadline)
+        boot = run.wait("startup settlement", run.settled(startup_text(hardware)), deadline)
         check_faults(boot)
         serial = run.serial()
         if f"Firmware: {info['firmware']['version']} (flapsim native)" not in serial:

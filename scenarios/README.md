@@ -15,7 +15,7 @@ For the schema, step actions, freshness rules and reports, see
 | **Release** | `release.yml` (calls `ci-container.yml`) | On a `v*` tag, before the image is published. Runs the smoke scenarios from inside the built container image. PRs also run that container check. |
 | **Manual** | `flapsim run ...` | Not in any workflow. For local use and docs examples. |
 
-Two backends: **QEMU** runs the real v1.4.2 firmware binary, so it is the most faithful but
+Two backends: **QEMU** runs the real v1.5.1 firmware binary, so it is the most faithful but
 slow. **Native** builds the firmware source for the host, which is much quicker and supports
 extras QEMU cannot (Wi-Fi/MQTT, a controlled wall clock, `--speed`). Scenarios marked
 "native only" declare `modes: [native]`.
@@ -46,22 +46,23 @@ not expected durations.
 |---|---|---|---|
 | `release-smoke-8.yaml` | Eight modules on one bus. Banner and access-point IP, all drums homed (`XXXXXXXX`, or `WIFI ERR` from firmware that detects the missing second bus), firmware version over serial and `GET /version`, no unexpected errors. Then `POST /settings` to drop the absent second bus, a real reboot, persisted settings, `WIFI ERR` with no Wi-Fi, and a centered `HELLO` through `POST /text`. | PR CI (QEMU and native), release container (QEMU and native) | QEMU 146 s (102 to 180), n=12. Native 126 s, n=1 sample (smoke-8 and smoke-16 together: 251 s, n=12). |
 | `release-smoke-16.yaml` | Sixteen modules on two buses. Same startup checks, then a centered dual-row `HELLO` / `WORLD` and an explicit identical repeat (idempotent, display must not change). | PR CI (QEMU and native), release container (QEMU) | QEMU 210 s (186 to 226), n=12. Native 125 s, n=1 sample. |
-| `boot-esp32-8-single.yaml` / `boot-esp32-16-dual.yaml` | Bounded boot-only check: the drums must reach the all-`X` homed pattern within the deadline. No version or settings assertions. | Manual (documented in [runner.md](../docs/runner.md) and [development.md](../docs/development.md)) | Not run in CI; no timing. |
+| `boot-esp32-8-single.yaml` / `boot-esp32-16-dual.yaml` | Bounded boot-only check: the drums must reach the startup display (`WIFI ERR`, or all `X` on two rows) within the deadline. No version or settings assertions. | Manual (documented in [runner.md](../docs/runner.md) and [development.md](../docs/development.md)) | Not run in CI; no timing. |
 
 ### Homing and versions
 
 | Scenario | What it exercises | Runs in | Avg duration |
 |---|---|---|---|
-| `homing-random.yaml` | Seeded random starting positions. Records the historical blank (`        `) settlement, then the final `XXXXXXXX`. Different seeds exercise different starting angles. | PR CI seed 7 (QEMU). Nightly seeds 19 and 42 (QEMU). | Seed 7: 81 s (54 to 89), n=12. Nightly seed 19: 89 s, seed 42: 53 s (n=1 each). |
+| `homing-random.yaml` | Seeded random starting positions. Records the historical blank (`        `) settlement, then the final `WIFI ERR`. Different seeds exercise different starting angles. | PR CI seed 7 (QEMU). Nightly seeds 19 and 42 (QEMU). | Seed 7: 81 s (54 to 89), n=12. Nightly seed 19: 89 s, seed 42: 53 s (n=1 each). |
 | `version-check.yaml` | Reads the serial `Firmware:` line and strictly compares it to `FIRMWARE_VERSION`. Used on purpose with wrong and prerelease versions to prove the runner fails them. | PR CI job `negative-versions` (QEMU); release container (wrong-version case) | 12 s (9 to 14) for the whole negative-version proof, n=12. |
 
 ### First boot, settings and calibration
 
 | Scenario | What it exercises | Runs in | Avg duration |
 |---|---|---|---|
-| `first-boot-8.yaml` | A new user on blank flash (eight modules): access-point mode, configuration through `/settings`, one combined save (layout, offset, name, MQTT), reboot with the settings applied, then reset to defaults. | PR CI (native) | 128 s, n=1 sample. First-boot-8 and 16 together: 139 s, n=12. |
-| `first-boot-16.yaml` | The same journey with sixteen modules. The default layout is already right, so the save changes identity, MQTT and one offset. | PR CI (native) | 11 s, n=1 sample. |
+| `first-boot-8.yaml` | A new user on blank flash (eight modules): access-point mode, configuration through `/settings`, one combined save (offset, name, MQTT with a password that is never sent back), reboot with the settings applied, then reset to defaults. | PR CI (native) | Not measured since v1.5.1. |
+| `first-boot-16.yaml` | The same journey with sixteen modules. The save changes identity, MQTT and one offset. | PR CI (native) | 11 s, n=1 sample. |
 | `calibration-8.yaml` | Saves eight different wire offsets through `POST /settings`, observes the real reboot, and asserts all eight physical drums land centered. Uses hardware `esp32-8-single-calibration`; see [calibration.md](../docs/calibration.md). | PR CI (QEMU) | 156 s (113 to 193), n=12. |
+| `calibration-tool-8.yaml` | What a calibration tool does through `/calibration` (firmware v1.5.0 and later): flap positions one flap too far on one module, another module switched off. Both must show on the drums, survive a restart, and be undone. | PR CI (native) | 9 s, n=1 sample. |
 | `settings-race-8.yaml` | Stress for the SFD#54 settings race: 30 rounds of a `POST /settings` raced against four concurrent `GET /settings`, then read-back. Raced reads return defaults and lost writes keep the old name. | Nightly (native) | Combined with the soak below. |
 
 ### Clock, date and MQTT (native only)
@@ -77,8 +78,8 @@ not expected durations.
 
 | Scenario | What it exercises | Runs in | Avg duration |
 |---|---|---|---|
-| `fault-stuck-sensor-8.yaml` | With `esp32-8-single-stuck-sensor`, module `0x23`'s hall sensor never sees the magnet, so it cannot home. Every other module must still display correctly. | PR CI (native) | 187 s, n=1 sample. The two fault scenarios together: 375 s, n=12. |
-| `fault-module-lost-8.yaml` | With `esp32-8-single-module-lost`, module `0x25` stops answering on I2C 90 guest seconds in. The firmware must log the failed writes and keep driving the other seven modules. | PR CI (native) | 187 s, n=1 sample. |
+| `fault-stuck-sensor-8.yaml` | With `esp32-8-single-stuck-sensor`, module `0x23`'s hall sensor never sees the magnet, so it cannot home. Every other module must still display correctly. | PR CI (native) | Not measured since v1.5.1, which needs no restart here. |
+| `fault-module-lost-8.yaml` | With `esp32-8-single-module-lost`, module `0x25` stops answering on I2C 90 guest seconds in. The firmware must log the failed writes and keep driving the other seven modules. | PR CI (native) | Not measured since v1.5.1, which needs no restart here. |
 
 ### Runtime controls (control API steps)
 
@@ -101,11 +102,11 @@ QEMU smokes, plus about 160 s for the native smoke and MQTT check, on top of the
 
 Step-based scenarios that assert a version need `--var FIRMWARE_VERSION=<release-tag>`;
 version matching is always strict. Golden CI runs also pass `--known-issues
-baselines/v1.4.2-golden.yaml` (QEMU only; native runs strictly), a
+baselines/v1.5.1-golden.yaml` (QEMU only; native runs strictly), a
 checksum-bound list of linked known firmware defects (see #15 and the docs). Example:
 
 ```
-flapsim run --firmware firmware/splitflap-esp32_n4-v1.4.2-factory.bin \
+flapsim run --firmware firmware/splitflap-esp32_n4-v1.5.1-factory.bin \
   --hardware esp32-8-single --scenario scenarios/release-smoke-8.yaml --seed 7 \
-  --var FIRMWARE_VERSION=v1.4.2 --known-issues baselines/v1.4.2-golden.yaml --out runs/smoke-8
+  --var FIRMWARE_VERSION=v1.5.1 --known-issues baselines/v1.5.1-golden.yaml --out runs/smoke-8
 ```
