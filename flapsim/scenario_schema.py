@@ -22,6 +22,9 @@ STEPS = set(CONTROL_ACTIONS) | {
     "settings_stress",
 }
 SERVICES = {"mqtt"}
+HEADER_NAME = re.compile(r"[A-Za-z0-9!#$%&'*+.^_`|~-]+")
+# Set by the HTTP client itself: another value would break the exchange or the JSON handlers.
+CLIENT_HEADERS = {"connection", "content-length", "content-type", "host", "transfer-encoding"}
 NVS_NAME = re.compile(r"[A-Za-z0-9_]{1,15}")
 
 
@@ -97,6 +100,26 @@ def validate_match(value):
             raise ValueError(f"invalid serial regex: {error}") from error
 
 
+def validate_headers(headers):
+    if not isinstance(headers, dict) or not headers:
+        raise ValueError("HTTP headers must be a nonempty mapping")
+    if any(
+        not isinstance(name, str)
+        or not HEADER_NAME.fullmatch(name)
+        or name.lower() in CLIENT_HEADERS
+        for name in headers
+    ):
+        raise ValueError(f"these HTTP headers can't be set: {sorted(map(str, headers))}")
+    for name, value in headers.items():
+        printable = isinstance(value, str) and re.fullmatch(r"[ -~]*", value)
+        if not printable or value != value.strip():
+            raise ValueError(
+                f"HTTP header {name} must be a string of printable ASCII, without outer spaces"
+            )
+    if len({name.lower() for name in headers}) != len(headers):
+        raise ValueError("HTTP header names must be distinct")
+
+
 def validate_step(step, hardware, services=(), *, mode="qemu", runtime_faulted=()):
     if not isinstance(step, dict) or len(step.keys() & STEPS) != 1:
         raise ValueError(f"each step needs exactly one supported action: {sorted(STEPS)}")
@@ -136,7 +159,7 @@ def validate_step(step, hardware, services=(), *, mode="qemu", runtime_faulted=(
         if value.get("history") and value.get("allow_unchanged"):
             raise ValueError("historical waits cannot assert idempotent commands")
     elif kind == "http":
-        fields(value, {"path", "status"}, {"method", "body", "json", "wait_ready"})
+        fields(value, {"path", "status"}, {"method", "headers", "body", "json", "wait_ready"})
         if (
             not isinstance(value["path"], str)
             or not value["path"].startswith("/")
@@ -151,6 +174,8 @@ def validate_step(step, hardware, services=(), *, mode="qemu", runtime_faulted=(
             raise ValueError("HTTP method must be GET or POST")
         if "body" in value and value.get("method", "GET") != "POST":
             raise ValueError("HTTP body requires POST")
+        if "headers" in value:
+            validate_headers(value["headers"])
         if "wait_ready" in value and type(value["wait_ready"]) is not bool:
             raise ValueError("wait_ready must be boolean")
         if value.get("wait_ready") and value.get("method", "GET") != "GET":

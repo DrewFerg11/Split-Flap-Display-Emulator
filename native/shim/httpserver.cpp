@@ -35,20 +35,26 @@ struct Parsed {
     bool complete = false, invalid = false, too_large = false, unsupported = false;
     WebRequestMethodComposite method = 0;
     String url, content_type, body;
+    std::vector<AsyncWebHeader> headers;
 };
 
 const char *reason(int code) {
     static const std::map<int, const char *> reasons = {{200, "OK"},
+                                                        {202, "Accepted"},
                                                         {204, "No Content"},
                                                         {301, "Moved Permanently"},
                                                         {302, "Found"},
                                                         {304, "Not Modified"},
                                                         {400, "Bad Request"},
+                                                        {401, "Unauthorized"},
+                                                        {403, "Forbidden"},
                                                         {404, "Not Found"},
                                                         {405, "Method Not Allowed"},
+                                                        {409, "Conflict"},
                                                         {413, "Payload Too Large"},
                                                         {500, "Internal Server Error"},
-                                                        {501, "Not Implemented"}};
+                                                        {501, "Not Implemented"},
+                                                        {503, "Service Unavailable"}};
     auto found = reasons.find(code);
     return found == reasons.end() ? "Unknown" : found->second;
 }
@@ -112,6 +118,7 @@ Parsed parse(const std::string &data) {
             continue;
         std::string name = header.substr(0, colon), value = header.substr(colon + 1);
         value.erase(0, value.find_first_not_of(" \t"));
+        result.headers.emplace_back(name.c_str(), value.c_str());
         for (char &c : name)
             c = char(std::tolower(static_cast<unsigned char>(c)));
         if (name == "content-type") {
@@ -213,7 +220,8 @@ void serve(AsyncWebServer *server, int listener) {
                                                                             : 501;
                     } else {
                         AsyncWebServerRequest call(request.method, request.url,
-                                                   request.content_type, request.body);
+                                                   request.content_type, request.body,
+                                                   std::move(request.headers));
                         server->dispatch(call);
                         response = call.result();
                     }

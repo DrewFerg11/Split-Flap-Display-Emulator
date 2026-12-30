@@ -390,7 +390,39 @@ void http_transport() {
     server.on("/echo", HTTP_POST | HTTP_GET | HTTP_HEAD, [](AsyncWebServerRequest *r) {
         r->send(200, "text/plain", r->url() + "|" + r->contentType() + "|" + r->body());
     });
+    server.on("/secret", HTTP_GET | HTTP_POST,
+              [](AsyncWebServerRequest *r) { r->send(200, "text/plain", "in"); });
+    static int refused = 0;
+    server.addMiddleware([](AsyncWebServerRequest *r, ArMiddlewareNext next) {
+        const AsyncWebHeader *key = r->getHeader("X-Key");
+        if (r->method() == HTTP_POST && r->url() != "/echo" && (!key || key->value() != "a b")) {
+            refused++;
+            return r->send(401, "text/plain", "out");
+        }
+        next();
+    });
+    /* Runs second, and only for requests the first one let through. */
+    server.addMiddleware([](AsyncWebServerRequest *r, ArMiddlewareNext next) {
+        if (!r->hasHeader("X-Silent"))
+            next();
+    });
     server.begin();
+    CHECK(exchange(http_port, {"GET /secret HTTP/1.1\r\n\r\n"}).find("HTTP/1.1 200") == 0);
+    for (const char *path : {"/secret", "/missing"}) {
+        std::string start = std::string("POST ") + path + " HTTP/1.1\r\n";
+        std::string denied = exchange(http_port, {start + "\r\n"});
+        CHECK(denied.find("HTTP/1.1 401 Unauthorized\r\n") == 0);
+        CHECK(denied.compare(denied.size() - 3, 3, "out") == 0);
+        CHECK(
+            exchange(http_port, {start + "X-Key: a\r\nX-Silent: 1\r\n\r\n"}).find("HTTP/1.1 401") ==
+            0);
+    }
+    CHECK(refused == 4);
+    CHECK(exchange(http_port, {"POST /secret HTTP/1.1\r\nx-key:  a b\r\nX-Key: no\r\n\r\n"})
+              .find("HTTP/1.1 200") == 0);
+    CHECK(
+        exchange(http_port, {"GET /secret HTTP/1.1\r\nX-Silent: 1\r\n\r\n"}).find("HTTP/1.1 501") ==
+        0);
     std::string reply =
         exchange(http_port, {"POST /echo?x=1 HTTP/1.1\r\nContent-Type: application/json; "
                              "charset=utf-8\r\nContent-Length: 5\r\n\r\n{\"",

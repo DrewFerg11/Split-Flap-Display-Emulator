@@ -62,6 +62,7 @@ not expected durations.
 | `first-boot-8.yaml` | A new user on blank flash (eight modules): access-point mode, configuration through `/settings`, one combined save (layout, offset, name, MQTT), reboot with the settings applied, then reset to defaults. | PR CI (native) | 128 s, n=1 sample. First-boot-8 and 16 together: 139 s, n=12. |
 | `first-boot-16.yaml` | The same journey with sixteen modules. The default layout is already right, so the save changes identity, MQTT and one offset. | PR CI (native) | 11 s, n=1 sample. |
 | `calibration-8.yaml` | Saves eight different wire offsets through `POST /settings`, observes the real reboot, and asserts all eight physical drums land centered. Uses hardware `esp32-8-single-calibration`; see [calibration.md](../docs/calibration.md). | PR CI (QEMU) | 156 s (113 to 193), n=12. |
+| `admin-password-8.yaml` | Sets an admin password, then checks that a text without it or with a wrong one gets `401` and moves nothing, and that the right one in `X-Admin-Password` reaches the drums. Needs firmware newer than v1.5.1. | Split-Flap-Display's PR checks (native), once its firmware has the password | 5 s, n=1 sample. |
 | `settings-race-8.yaml` | Stress for the SFD#54 settings race: 30 rounds of a `POST /settings` raced against four concurrent `GET /settings`, then read-back. Raced reads return defaults and lost writes keep the old name. | Nightly (native) | Combined with the soak below. |
 
 ### Clock, date and MQTT (native only)

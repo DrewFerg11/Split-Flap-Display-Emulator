@@ -39,9 +39,18 @@ const char *content_type_for(const String &path) {
 } // namespace
 
 AsyncWebServerRequest::AsyncWebServerRequest(WebRequestMethodComposite method, String url,
-                                             String content_type, String body)
+                                             String content_type, String body,
+                                             std::vector<AsyncWebHeader> headers)
     : request_method(method), request_url(std::move(url)),
-      request_content_type(std::move(content_type)), request_body(std::move(body)) {}
+      request_content_type(std::move(content_type)), request_body(std::move(body)),
+      request_headers(std::move(headers)) {}
+
+const AsyncWebHeader *AsyncWebServerRequest::getHeader(const char *name) const {
+    for (const AsyncWebHeader &header : request_headers)
+        if (header.name().equalsIgnoreCase(name))
+            return &header;
+    return nullptr;
+}
 
 const char *AsyncWebServerRequest::methodToString() const {
     switch (request_method) {
@@ -217,6 +226,18 @@ AsyncWebHandler &AsyncWebServer::addHandler(AsyncWebHandler *handler) {
 }
 
 void AsyncWebServer::dispatch(AsyncWebServerRequest &request) {
+    run_middleware(0, request);
+    if (!request.responded())
+        request.send(501, "text/plain", "Handler did not handle the request");
+}
+
+void AsyncWebServer::run_middleware(size_t index, AsyncWebServerRequest &request) {
+    if (index == middlewares.size())
+        return route(request);
+    middlewares[index](&request, [this, index, &request] { run_middleware(index + 1, request); });
+}
+
+void AsyncWebServer::route(AsyncWebServerRequest &request) {
     for (auto &handler : handlers) {
         if (handler->canHandle(&request)) {
             handler->handleRequest(&request);

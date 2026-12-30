@@ -8,6 +8,8 @@ from urllib.parse import urlsplit
 
 from flapsim.executor import ExecutionFailed
 
+JSON = {"Content-Type": "application/json"}
+
 
 def http_batch(context, requests):
     """Run several HTTP exchanges at once: [(method, path, data)] -> [response or exception]."""
@@ -17,7 +19,7 @@ def http_batch(context, requests):
 
     def exchange(index, connection, method, path, data):
         try:
-            connection.request(method, path, data, {"Content-Type": "application/json"})
+            connection.request(method, path, data, JSON)
             with connection.getresponse() as response:
                 body = response.read(1024 * 1024 + 1)
                 if len(body) > 1024 * 1024:
@@ -63,7 +65,7 @@ def http_batch(context, requests):
             connection.close()
 
 
-def http_request(context, method, path, data):
+def http_request(context, method, path, data, headers=None):
     """Supervise the whole HTTP exchange, including trickled headers/body and cancellation."""
     address = urlsplit(context.endpoint)
     connection = http.client.HTTPConnection(address.hostname, address.port)
@@ -78,7 +80,7 @@ def http_request(context, method, path, data):
 
     def exchange():
         try:
-            connection.request(method, path, data, {"Content-Type": "application/json"})
+            connection.request(method, path, data, JSON | (headers or {}))
             with connection.getresponse() as response:
                 body = response.read(1024 * 1024 + 1)
                 if len(body) > 1024 * 1024:
