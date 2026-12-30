@@ -8,28 +8,20 @@ from pathlib import Path
 
 from flapsim.hardware import load_hardware
 from flapsim.state import display_aligned, read_settlement
-from tools.verify_boot import GOLDEN, checked_firmware, fetch_firmware
+from tools.verify_boot import GOLDEN, checked_firmware, fetch_firmware, startup_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def check_serial_errors(serial, hardware):
-    """Only the pinned fresh-flash golden boot's two known errors are allowed."""
-    present = {(m["bus"], m["addr"]) for m in hardware["modules"]}
-    expected_writes = sorted(a for b in range(2) for a in range(32, 40) if (b, a) not in present)
-    actual_writes = []
+def check_serial_errors(serial):
+    """Only the pinned fresh-flash golden boot's known empty-NVS error is allowed."""
     for line in serial.splitlines():
         if re.fullmatch(
             r"\[\s*\d+\]\[E\]\[Preferences.cpp:50\] begin\(\): nvs_open failed: NOT_FOUND", line
         ):
             continue
-        missing_write = re.fullmatch(r"Error writing data to module (\d+), error code: 2", line)
-        if missing_write:
-            actual_writes.append(int(missing_write[1]))
-        elif re.search(r"\[E\]|\b(error|failed|panic|abort|exception)\b", line, re.IGNORECASE):
+        if re.search(r"\[E\]|\b(error|failed|panic|abort|exception)\b", line, re.IGNORECASE):
             raise RuntimeError(f"unexpected firmware serial error: {line}")
-    if sorted(actual_writes) != expected_writes:
-        raise RuntimeError(f"unexpected missing-module write errors: {actual_writes}")
 
 
 def verify_existing(args):
@@ -54,7 +46,7 @@ def verify_existing(args):
         if (
             not state
             or state["movement_id"] <= 0
-            or state["text"] != "X" * len(hardware["modules"])
+            or state["text"] != startup_text(hardware)
             or not display_aligned(state, state["text"])
         ):
             raise RuntimeError("missing fresh golden startup settlement")
@@ -68,11 +60,10 @@ def verify_existing(args):
         counters = json.loads((out / "activity.json").read_text())["counters"]
         if counters["stalls"] or counters["anomalies"]:
             raise RuntimeError(f"model regression: {counters}")
-        missing = sorted(int(n) for n in re.findall(r"-> \[(\d+)\]0x[0-9A-F]+ MISSING", serial))
-        present = {m["bus"] * 8 + m["addr"] - 32 for m in hardware["modules"]}
-        if missing != sorted(set(range(16)) - present):
+        # The firmware looks for the second row first, so no module it expects may be missing.
+        if missing := re.findall(r"-> \[(\d+)\]0x[0-9A-F]+ MISSING", serial):
             raise RuntimeError(f"unexpected firmware discovery failures: {missing}")
-        check_serial_errors(serial, hardware)
+        check_serial_errors(serial)
         result.update(
             passed=True,
             last_state=state,

@@ -14,6 +14,7 @@ from flapsim.executor import BootExecutor, excused
 from flapsim.hardware import ROOT
 from flapsim.runner import run
 from flapsim.state import display_aligned
+from tools.verify_boot import startup_text
 
 
 def qmp(path, command):
@@ -76,9 +77,7 @@ class ControlProbe:
         while (moving := snapshot())["state"]["settled"]:
             context.pause()
         record("moving", moving)
-        boot = BootExecutor(
-            240, {"expect_text": "X" * len(context.hardware["modules"])}, self.known_issues
-        )
+        boot = BootExecutor(240, {"expect_text": startup_text(context.hardware)}, self.known_issues)
         settled = boot.execute(context)
         record("first_settlement", settled["state"])
         if boot.tolerated_stalls:
@@ -192,7 +191,7 @@ class ControlProbe:
                 state["settled"]
                 and state["sequence"] > moving_reset["sequence"]
                 and state["settlement_id"] > before_reset["state"]["settlement_id"]
-                and state["text"] == "X" * len(context.hardware["modules"])
+                and state["text"] == startup_text(context.hardware)
                 and display_aligned(state, state["text"])
             ):
                 break

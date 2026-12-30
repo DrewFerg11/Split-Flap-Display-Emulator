@@ -8,6 +8,7 @@ from pathlib import Path
 from flapsim.runner import run
 from flapsim.state import display_aligned
 from tools.control_client import ControlClient
+from tools.verify_boot import startup_text
 
 
 class SpeedProbe:
@@ -69,7 +70,7 @@ class SpeedProbe:
                 context.pause()
         while True:
             state = api()["state"]
-            text = "X" * len(context.hardware["modules"])
+            text = startup_text(context.hardware)
             if (
                 state["settled"]
                 and state["text"] == text

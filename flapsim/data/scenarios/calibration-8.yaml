@@ -11,7 +11,7 @@ steps:
   # reads have not started. Isolate calibration from the known SFD #54 race.
   - wait_serial: "Homing"
     timeout: 120
-  - assert_no_errors: {fresh_nvs: true, default_missing_bus1: true}
+  - assert_no_errors: {fresh_nvs: true}
   - http:
       method: POST
       path: /settings
@@ -31,6 +31,6 @@ steps:
     timeout: 120
   - wait_serial: "AP IP Address: http://192.168.4.1"
     timeout: 60
-  - wait_display: {text: "XXXXXXXX"}
+  - wait_display: {text: "WIFI ERR"}
     timeout: 240
-  - assert_no_errors: {fresh_nvs: true, default_missing_bus1: true}
+  - assert_no_errors: {fresh_nvs: true}

@@ -14,6 +14,7 @@ from flapsim.process import survives
 from flapsim.runner import run
 from flapsim.state import display_aligned
 from tools.control_client import ControlClient
+from tools.verify_boot import startup_text
 from tools.verify_native import records as timeline_records
 
 
@@ -79,7 +80,7 @@ class PowerProbe:
                         and not state["text"].strip()
                     )
                 else:
-                    text = "X" * len(context.hardware["modules"])
+                    text = startup_text(context.hardware)
                     done = (
                         state["sequence"] > sequence
                         and state["text"] == text

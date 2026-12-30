@@ -13,6 +13,7 @@ from flapsim.runner import run
 from flapsim.scenario import serial_errors
 from flapsim.state import display_aligned
 from tools.control_client import ControlClient
+from tools.verify_boot import startup_text
 from tools.verify_native import KnownSerial
 
 CASES = {
@@ -169,7 +170,7 @@ class FaultProbe:
         self.evidence["cleared"] = patch(DEFAULT_FAULTS, 2, 1)
         recovery = api("/reset", {"id": 2}, 202)
         self.evidence["recovery_reset"] = recovery
-        text = (" " if native else "X") * len(context.hardware["modules"])
+        text = " " * len(context.hardware["modules"]) if native else startup_text(context.hardware)
         while True:
             state = api()["state"]
             homed = True

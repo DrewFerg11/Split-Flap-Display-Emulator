@@ -8,7 +8,7 @@ steps:
   - expect_serial: "Firmware: ${FIRMWARE_VERSION} ("
   - wait_display: {text: "        ", history: true}
     timeout: 120
-  - assert_no_errors: {fresh_nvs: true, default_missing_bus1: true}
-  - wait_display: {text: XXXXXXXX}
+  - assert_no_errors: {fresh_nvs: true}
+  - wait_display: {text: "WIFI ERR"}
     timeout: 120
   - assert_no_errors: {fresh_nvs: true}

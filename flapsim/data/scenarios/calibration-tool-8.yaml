@@ -1,0 +1,72 @@
+version: 1
+name: calibration-tool-8
+timeout: 600
+# What a calibration tool does through /calibration, on ideal drums (esp32-8-single):
+# - Module 1 gets flap positions that are one flap too far, so its drum shows the next letter.
+# - Module 3 is switched off, so its drum stays where it is.
+# Both must reach the drums right away and still hold after a restart. Needs firmware v1.5.0+.
+steps:
+  - wait_serial: "AP IP Address: http://192.168.4.1"
+    timeout: 120
+  - wait_display: {text: "WIFI ERR"}
+    timeout: 120
+  - http:
+      method: POST
+      path: /calibration
+      body: {modules: [{index: 8, enabled: false}]}
+      status: 400
+      json: {type: error}
+  - http:
+      method: POST
+      path: /calibration
+      body:
+        modules:
+        - index: 1
+          stepsPerRot: 2048
+          flaps: [
+            1373, 1429, 1484, 1539, 1595, 1650, 1705, 1761, 1816, 1872, 1927, 1982, 2038, 45,
+            100, 156, 211, 266, 322, 377, 432, 488, 543, 598, 654, 709, 764, 820, 875, 931,
+            986, 1041, 1097, 1152, 1207, 1263, 1318
+          ]
+        - {index: 3, enabled: false}
+      status: 202
+      json: {type: success}
+  - sleep_guest: 2
+  - http: {path: /calibration, status: 200, json: {busy: false, completed: 1}}
+  - http:
+      method: POST
+      path: /text
+      body: {mode: single, words: [HELLO], center: true}
+      status: 200
+      json: {type: success}
+  - wait_display: {text: " IEILO  "}
+    timeout: 120
+  # A new update password restarts the display and changes nothing else.
+  - http:
+      method: POST
+      path: /settings
+      body: {otaPass: scenario}
+      status: 200
+      json: {type: success}
+  - wait_serial: "Reset reason: software reset"
+    timeout: 120
+  - wait_serial: "Module 3: DISABLED"
+    timeout: 60
+  - wait_display: {text: "WJFI ERR"}
+    timeout: 120
+  - http:
+      method: POST
+      path: /calibration
+      body: {modules: [{index: 1, stepsPerRot: 0, flaps: []}, {index: 3, enabled: true}]}
+      status: 202
+      json: {type: success}
+  - sleep_guest: 2
+  - http:
+      method: POST
+      path: /text
+      body: {mode: single, words: [HELLO], center: true}
+      status: 200
+      json: {type: success}
+  - wait_display: {text: " HELLO  "}
+    timeout: 120
+  - assert_no_errors: {fresh_nvs: true}
