@@ -89,7 +89,9 @@ def server():
                         time.sleep(0.01)
                     return
                 body = (
-                    b"invalid json"
+                    json.dumps(dict(self.headers)).encode()
+                    if self.path == "/headers"
+                    else b"invalid json"
                     if self.path == "/bad-json"
                     else b'{"version":"v1.4.0-rc.1","ok":true}'
                 )
@@ -168,6 +170,45 @@ def test_variables_preserve_types_in_actual_http_body(context, server):
     )
     engine.execute(context)
     assert server[1] == [{"center": True, "words": ["HELLO"]}]
+
+
+def test_request_headers_are_sent_with_variables(context, server):
+    context.endpoint = server[0]
+    sent = {"X-Admin-Password": "a b!", "Content-Type": "application/json"}
+    executor(
+        [
+            {
+                "http": {
+                    "path": "/headers",
+                    "headers": {"X-Admin-Password": "${PASSWORD}"},
+                    "status": 200,
+                    "json": sent,
+                }
+            }
+        ],
+        variables=["PASSWORD=a b!"],
+    ).execute(context)
+
+
+@pytest.mark.parametrize(
+    "headers",
+    [
+        {},
+        "X-Key: a",
+        {"X Key": "a"},
+        {"X-Key:": "a"},
+        {"X-Key": 1},
+        {"X-Key": "a\r\nX-Other: b"},
+        {"X-Key": " a"},
+        {"X-Key": "gr\u00fcn"},
+        {"content-type": "text/plain"},
+        {"Content-Length": "0"},
+        {"X-Key": "a", "x-key": "b"},
+    ],
+)
+def test_headers_that_cannot_be_sent_as_written_are_rejected(headers):
+    with pytest.raises(ValueError):
+        executor([{"http": {"path": "/", "status": 200, "headers": headers}}])
 
 
 def test_non_json_yaml_values_and_empty_serial_matches_are_rejected():

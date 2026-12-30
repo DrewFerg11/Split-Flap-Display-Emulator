@@ -63,6 +63,7 @@ not expected durations.
 | `first-boot-16.yaml` | The same journey with sixteen modules. The save changes identity, MQTT and one offset. | PR CI (native) | 11 s, n=1 sample. |
 | `calibration-8.yaml` | Saves eight different wire offsets through `POST /settings`, observes the real reboot, and asserts all eight physical drums land centered. Uses hardware `esp32-8-single-calibration`; see [calibration.md](../docs/calibration.md). | PR CI (QEMU) | 156 s (113 to 193), n=12. |
 | `calibration-tool-8.yaml` | What a calibration tool does through `/calibration` (firmware v1.5.0 and later): flap positions one flap too far on one module, another module switched off. Both must show on the drums, survive a restart, and be undone. | PR CI (native) | 9 s, n=1 sample. |
+| `admin-password-8.yaml` | Sets an admin password, then checks that a text without it or with a wrong one gets `401` and moves nothing, and that the right one in `X-Admin-Password` reaches the drums. Needs firmware newer than v1.5.1. | Split-Flap-Display's PR checks (native), once its firmware has the password | 5 s, n=1 sample. |
 | `settings-race-8.yaml` | Stress for the SFD#54 settings race: 30 rounds of a `POST /settings` raced against four concurrent `GET /settings`, then read-back. Raced reads return defaults and lost writes keep the old name. | Nightly (native) | Combined with the soak below. |
 
 ### Clock, date and MQTT (native only)

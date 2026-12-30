@@ -156,6 +156,8 @@ connected boot path homing to `OK` before blanking.
   registration order, `uri`/`uri/…` prefixes, JSON handlers needing `application/json` and a
   body below 16 KiB (else 400/413), static files preferring the plain file over its `.gz` twin
   (served with `Content-Encoding: gzip`), and the decoded path without its query string.
+  Handlers can read request headers. Middleware added to the server runs before every handler,
+  the not-found one included; per-handler middleware isn't available.
 - **Sockets.** `WiFiClient` is a host TCP socket (copies share it). Like the device it connects
   only once Wi-Fi has joined a network as a station; the connect timeout is in virtual time.
 - **Wi-Fi.** The access point always reports `192.168.4.1`, so scenarios read the same in

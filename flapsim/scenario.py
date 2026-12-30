@@ -415,7 +415,7 @@ class ScenarioExecutor:
         while True:
             context.checkpoint()
             try:
-                actual = http_request(context, method, value["path"], data)
+                actual = http_request(context, method, value["path"], data, value.get("headers"))
                 result["actual"] = actual
                 if actual["status"] != value["status"]:
                     raise ExecutionFailed(

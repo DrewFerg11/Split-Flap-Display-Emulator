@@ -176,7 +176,7 @@ are rejected. There is no shell evaluation.
 | `wait_serial` | Literal nonempty string, `{contains: text}`, or `{regex: expression}`; wait for a new match at/after the serial cursor and advance the cursor past it. Regex uses multiline matching and must consume characters. |
 | `expect_serial` | Same matcher; search all observed serial history immediately without advancing the cursor. Missing evidence is an assertion failure. |
 | `wait_display` | `{text: " HELLO  "}`; exact module-order text, with `.` as a one-module wildcard. Spaces are significant. A list of texts accepts any one of them. Requires a fresh all-module settlement. Optional `history` and `allow_unchanged` are described below. |
-| `http` | Required `path` and integer `status`; optional `method` (`GET`/`POST`), JSON `body` for POST, `json` response expectation, and GET-only `wait_ready`. Paths target the run's loopback AP endpoint. Redirects are returned as their own status. Bodies are limited to 1 MiB. |
+| `http` | Required `path` and integer `status`; optional `method` (`GET`/`POST`), `headers` (name: string, such as `{X-Admin-Password: secret}`; they are kept in the evidence), JSON `body` for POST, `json` response expectation, and GET-only `wait_ready`. Paths target the run's loopback AP endpoint. Redirects are returned as their own status. Bodies are limited to 1 MiB. |
 | `assert_no_errors` | `{}` rejects new firmware error/panic/abort/exception lines and nonzero cumulative model stalls/anomalies. Its explicit narrow policy options are described below. |
 | `sleep_guest` | Positive seconds of model guest time. Wall time cannot satisfy it; the step/total wall deadline still applies. A backwards guest clock fails. |
 
