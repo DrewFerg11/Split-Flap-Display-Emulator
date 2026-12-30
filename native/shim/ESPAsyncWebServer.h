@@ -24,17 +24,36 @@ typedef uint8_t WebRequestMethodComposite;
 
 class AsyncWebServerRequest;
 typedef std::function<void(AsyncWebServerRequest *request)> ArRequestHandlerFunction;
+using ArMiddlewareNext = std::function<void(void)>;
+using ArMiddlewareCallback =
+    std::function<void(AsyncWebServerRequest *request, ArMiddlewareNext next)>;
+
+class AsyncWebHeader {
+  public:
+    AsyncWebHeader(String name, String value)
+        : header_name(std::move(name)), header_value(std::move(value)) {}
+    const String &name() const { return header_name; }
+    const String &value() const { return header_value; }
+
+  private:
+    String header_name, header_value;
+};
 
 class AsyncWebServerRequest {
   public:
     AsyncWebServerRequest(WebRequestMethodComposite method, String url, String content_type,
-                          String body);
+                          String body, std::vector<AsyncWebHeader> headers = {});
     WebRequestMethodComposite method() const { return request_method; }
     const char *methodToString() const;
     const String &url() const { return request_url; }
     const String &contentType() const { return request_content_type; }
     size_t contentLength() const { return request_body.length(); }
     const String &body() const { return request_body; }
+    /* The first header with this name, in any case, or nullptr. */
+    const AsyncWebHeader *getHeader(const char *name) const;
+    const AsyncWebHeader *getHeader(const String &name) const { return getHeader(name.c_str()); }
+    bool hasHeader(const char *name) const { return getHeader(name) != nullptr; }
+    bool hasHeader(const String &name) const { return hasHeader(name.c_str()); }
     bool isHTTP() const { return true; }
 
     void send(int code, const char *content_type = "", const String &content = String());
@@ -58,6 +77,7 @@ class AsyncWebServerRequest {
   private:
     WebRequestMethodComposite request_method;
     String request_url, request_content_type, request_body;
+    std::vector<AsyncWebHeader> request_headers;
     Response response;
 };
 
@@ -117,6 +137,10 @@ class AsyncWebServer {
                                        const char *cache_control = nullptr);
     AsyncWebHandler &addHandler(AsyncWebHandler *handler);
     void onNotFound(ArRequestHandlerFunction handler) { not_found = std::move(handler); }
+    /* Runs before every handler, in the order added; a request goes on only if it calls next(). */
+    void addMiddleware(ArMiddlewareCallback middleware) {
+        middlewares.push_back(std::move(middleware));
+    }
     void begin();
     void end();
     /* Runs one request through the handler chain on the calling (server) thread. */
@@ -124,7 +148,11 @@ class AsyncWebServer {
     uint16_t devicePort() const { return port; }
 
   private:
+    void run_middleware(size_t index, AsyncWebServerRequest &request);
+    void route(AsyncWebServerRequest &request);
+
     uint16_t port;
+    std::vector<ArMiddlewareCallback> middlewares;
     std::vector<std::unique_ptr<AsyncWebHandler>> handlers;
     ArRequestHandlerFunction not_found;
     bool started = false;
